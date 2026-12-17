@@ -16,3 +16,13 @@ app:
     secret: ${APP_SUPPORT_JWT_SECRET}
     issuer: pichincha-demo
     audience: support
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

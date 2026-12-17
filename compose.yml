@@ -1,0 +1,92 @@
+name: reto-backend-pichincha
+
+services:
+  support:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: support
+    environment:
+      APP_BIND_ADDRESS: "0.0.0.0"
+      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:?Define la clave JWT interna}"
+      APP_DB_URL: "r2dbc:h2:file:///data/pichincha-db"
+      APP_DB_USERNAME: "sa"
+    volumes:
+      - exchange-data:/data
+    networks:
+      - backend
+    expose:
+      - "8082"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  experience:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: experience
+    environment:
+      APP_BIND_ADDRESS: "0.0.0.0"
+      APP_JWT_SECRET: "${APP_JWT_SECRET:?Define la clave JWT publica}"
+      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:?Define la clave JWT interna}"
+      APP_LOGIN_USERNAME: "${APP_LOGIN_USERNAME:-demo}"
+      APP_LOGIN_PASSWORD: "${APP_LOGIN_PASSWORD:?Define la contrasena local}"
+      APP_SUPPORT_URL: "http://support:8082"
+      APP_GOREST_URL: "${APP_GOREST_URL:-https://gorest.co.in/public/v2}"
+      APP_DEPENDENCY_TIMEOUT: "${APP_DEPENDENCY_TIMEOUT:-3s}"
+    ports:
+      - "127.0.0.1:8081:8081"
+    networks:
+      - edge
+      - backend
+    depends_on:
+      support:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  documentation:
+    build:
+      context: .
+      dockerfile: website/Dockerfile
+    ports:
+      - "127.0.0.1:3000:8080"
+    networks:
+      - docs
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  backend:
+    internal: true
+  edge:
+    driver: bridge
+  docs:
+    driver: bridge
+
+volumes:
+  exchange-data:

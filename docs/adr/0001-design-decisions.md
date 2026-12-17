@@ -1,16 +1,48 @@
-# ADR 0001 — challenge decisions
-Status: Accepted for demonstration; runtime certification pending.
+---
+title: ADR 0001 · Diseño del backend
+sidebar_label: Diseño del backend
+---
 
-## Decisions and rationale
+**Estado:** aceptado para la demostración, sujeto a certificación técnica.
 
-1. **Two runnable applications, one Maven reactor.** Experience owns customer validation and orchestration; support is the sole owner of rates, monetary calculation, data and functional audit. No third application is introduced.
-2. **WebFlux, Reactor and R2DBC H2.** JDBC/JPA would introduce blocking database I/O. Explicit port interfaces keep adapters replaceable without changing the use cases.
-3. **Directed currency pairs.** Registration and update are separate operations. No automatic reciprocal rate or implicit same-currency conversion. Duplicate creation returns 409, missing rate 404. BigDecimal and ISO 4217 fraction digits are used with HALF_UP rounding.
-4. **Immutable audit snapshot.** Each successful conversion records verified user ID and name, authenticated JWT subject, original and converted amounts, directed pair, applied rate and UTC creation time. Failed conversions return functional errors; there is no failed-attempt audit table because the challenge requests audit for performed conversions.
-5. **Identity separation.** The supplied external user ID denotes the beneficiary; the requester is the authenticated actor. The requirement does not specify that the two are the same. No client-supplied actor is trusted. One configured local account can administer rates for the demo. Production roles and governed identity would be separate design decisions.
-6. **JWT audience and key isolation.** Experience signs an internal short-lived support token using a different key. Support cannot accept an experience-audience token. HS256 is appropriate for a controlled demo; asymmetric identity and TLS are production extensions.
-7. **Error classification.** Checked ConversionValidationException represents recoverable domain validation. Unchecked ApiException represents REST application errors, conflicts and dependency failures. Mono.fromCallable preserves checked failures as reactive signals rather than using sneaky throws.
-8. **Deterministic certification.** Karate and Gatling start both real applications on loopback ephemeral ports and use actual H2/JWT. Only GoREST is simulated; live GoREST is used in manual Postman tests. This avoids dependence on public data or provider throttling during automated tests.
-9. **Quality inheritance.** PUKLLAY Core source commit 9dd56fa6e292fa491f5a4bdc127ec2dc70ba3965 supplies plugin versions, thresholds and core rule sets. Adapted Maven reactor paths and only applicable suppressions; added Javadoc checks. No product-specific false positive is copied. Release retains PUKLLAY's one-cycle semantics; the new Gatling load gate runs separately because of test classpath isolation. Both results are required for submission.
-10. **Performance target.** 20 virtual users/s, p95 ≤1500ms and failure percentage ≤1% are proposed local acceptance thresholds, not business SLA or measured results. No load is directed at live GoREST.
-11. **Scope boundary.** No deployment, containers, workflow execution, secret provisioning or unrequested infrastructure. The demo does not represent bank production security, distributed idempotency or regulatory compliance.
+El enunciado define el resultado que deben entregar las dos APIs, pero no precisa todas las reglas de negocio ni las decisiones de implementación. Este documento explica las que se tomaron para resolverlo.
+
+## Separación de servicios
+
+Experiencia se ocupa de la interacción con el cliente y la validación externa. Soporte administra las tasas y conserva los registros. Se eligió un único repositorio Maven con dos aplicaciones para facilitar el levantamiento y las pruebas sin acoplar sus responsabilidades.
+
+No se eligió un gateway o un sistema de mensajería porque la operación debe devolver el importe calculado y el reto solo pide dos APIs.
+
+## Acceso a datos reactivo
+
+Se utiliza R2DBC con H2 en vez de JPA/JDBC. Las interfaces de salida separan las operaciones de negocio de sus implementaciones HTTP y de base de datos. Un enfoque bloqueante en la persistencia habría contradicho el objetivo del flujo reactivo.
+
+## Reglas monetarias
+
+La tasa se configura para un par dirigido. No se deriva la tasa inversa y no se convierte una moneda a sí misma. Se usa BigDecimal con precisión ISO 4217 y HALF_UP. El motivo es evitar los errores de aproximación de los tipos numéricos binarios y mantener una regla de redondeo explícita.
+
+## Auditoría y trazabilidad
+
+La identidad autenticada y el usuario de GoREST se tratan como datos distintos. La conversión conserva ambos, el importe, el resultado, la tasa original y la fecha UTC. El histórico se limita al solicitante. Actualizar la tasa no cambia el registro de una conversión anterior.
+
+Los intentos fallidos se devuelven como errores funcionales; no se incorporó una tabla de intentos fallidos ni un historial separado de todas las modificaciones de tasas.
+
+## Seguridad
+
+Se utilizan dos claves HS256 externas y audiencias diferentes. Experiencia emite tokens internos de corta duración para Soporte. El login de demostración no pretende sustituir un proveedor de identidad institucional. No se almacenan credenciales reales en el repositorio.
+
+## Manejo de errores
+
+Se emplea una excepción checked para validaciones monetarias y una unchecked para errores de aplicación. El manejador común devuelve códigos funcionales y oculta detalles internos.
+
+## Validación técnica
+
+La suite Karate arranca ambas aplicaciones con H2 y JWT reales y simula únicamente GoREST. Gatling utiliza el mismo enfoque para obtener mediciones repetibles sin generar carga contra un servicio ajeno. Las pruebas unitarias y de integración cubren las partes que pueden verificarse por separado.
+
+Los umbrales de calidad reutilizan un perfil previo de ingeniería, adaptado al reactor Maven y sin supresiones de otros dominios. La carga se certifica por separado del gate de release para evitar conflictos entre las dependencias de prueba.
+
+## Alcance y limitaciones
+
+La propuesta se mantiene en el contexto de una evaluación técnica local. No afirma implementar controles productivos del banco, transferencias monetarias, idempotencia distribuida ni cumplimiento regulatorio.
+
+La decisión original de ejecutar los servicios directamente con Java se amplía con Docker y un portal estático de documentación en el [ADR 0002](0002-docker-documentation.md).

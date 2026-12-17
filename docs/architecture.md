@@ -1,107 +1,97 @@
-# Architecture
+---
+title: Arquitectura
+---
 
-## System context / container view (C4)
+## Vista general
+
+Se optó por dos aplicaciones Spring Boot ejecutables de manera independiente. No era necesario incorporar un gateway, un broker de mensajes ni una tercera API para atender este reto.
 
 ```mermaid
 flowchart LR
-    C[Client / Postman / Swagger] -->|HTTPS in production; bearer JWT| E[Experience API :8081]
-    E -->|WebClient GET public/v2/users/id| G[GoREST external directory]
-    E -->|WebClient + support-audience JWT| S[Support API :8082]
-    S -->|R2DBC bound SQL| D[(H2 exchange rates and conversions)]
+    C["Cliente / Postman"] -->|"HTTP + JWT"| E["API de Experiencia · 8081"]
+    E -->|"WebClient · consulta de usuario"| G["GoREST"]
+    E -->|"WebClient + JWT interno"| S["API de Soporte · 8082"]
+    S -->|"R2DBC · SQL parametrizado"| D[("H2 · tasas y conversiones")]
+    C -.->|"Consulta de documentación"| W["Docusaurus · 3000"]
 ```
 
-Two Spring Boot processes, one Maven repository. Common is a library, not a third service; acceptance-tests is test-only. Network and persistence responsibilities are not shared.
+Experiencia no conoce la base de datos. Soporte concentra el cálculo monetario y la persistencia. Docusaurus publica documentos estáticos y no participa en ninguna operación de cambio.
 
-## Component view
+## Componentes
 
 ```mermaid
 flowchart TB
-    subgraph Experience
-        EC[ExperienceController] --> ES[ConversionService]
-        EC --> EP[ExchangeGateway port]
-        ES --> UP[UserDirectory port]
+    subgraph E["Experiencia"]
+        EC["ExperienceController"] --> ES["ConversionService"]
+        EC --> EP["ExchangeGateway"]
+        ES --> UP["UserDirectory"]
         ES --> EP
-        UP -. implementation .-> GC[GoRestClient]
-        EP -. implementation .-> SC[SupportClient]
-        AC[AuthController] --> JWT[JWT issuer]
+        UP -.-> GC["GoRestClient"]
+        EP -.-> SC["SupportClient"]
+        AC["AuthController"] --> JT["JwtTokens"]
     end
-    GC --> G[GoREST]
-    SC -->|Internal bearer| IC
-    subgraph Support
-        IC[ExchangeController] --> SS[ExchangeService]
-        SS --> M[Money and ConversionResult]
-        SS --> PP[ExchangePort]
-        PP -. implementation .-> R[ExchangeRepository]
-        R --> H[(H2)]
+    GC --> G["GoREST"]
+    SC -->|"JWT de soporte"| IC
+    subgraph S["Soporte"]
+        IC["ExchangeController"] --> SS["ExchangeService"]
+        SS --> M["Money / ConversionResult"]
+        SS --> PP["ExchangePort"]
+        PP -.-> R["ExchangeRepository"]
+        R --> H[("H2")]
     end
 ```
 
-Application services depend on ports. Controllers adapt HTTP requests and responses. WebClient clients and R2DBC repository are outbound adapters. Common Money is an I/O-free monetary policy.
+Las interfaces `UserDirectory`, `ExchangeGateway` y `ExchangePort` funcionan como puertos. Sus adaptadores concretos encapsulan HTTP o persistencia. Así, cambiar un proveedor externo o el motor de base de datos no exige trasladar esa lógica al controlador.
 
-## Conversion sequence
+El módulo `common` comparte los contratos, las reglas monetarias y componentes de seguridad. Es una biblioteca, no una aplicación adicional. El módulo `acceptance-tests` solo se utiliza en las pruebas.
+
+## Secuencia de conversión
 
 ```mermaid
 sequenceDiagram
-    actor Client
-    participant Experience
-    participant GoREST
-    participant Support
-    participant H2
-    Client->>Experience: POST conversions, public JWT
-    Experience->>Experience: Validate JWT and monetary pair
-    Experience->>GoREST: GET /public/v2/users/{id}
-    alt User found and response valid
-        GoREST-->>Experience: Verified ID and name
-        Experience->>Support: Conversion command and internal JWT
-        Support->>H2: Find directed rate
-        alt Rate exists and money is valid
-            H2-->>Support: Exact rate snapshot
-            Support->>Support: BigDecimal conversion and actor audit
-            Support->>H2: Insert immutable conversion
-            H2-->>Support: Persisted result
-            Support-->>Experience: HTTP 201 + CONVERSION_SUCCESS
-            Experience-->>Client: HTTP 201 + functional message
-        else Missing or invalid rate or amount
-            Support-->>Experience: HTTP 400 or 404
-            Experience-->>Client: Functional error
+    actor Cliente
+    participant E as Experiencia
+    participant G as GoREST
+    participant S as Soporte
+    participant D as H2
+    Cliente->>E: POST /api/v1/conversions + JWT
+    E->>E: Validar autenticación, solicitud y monedas
+    E->>G: Consultar usuario por ID
+    alt Usuario encontrado y respuesta válida
+        G-->>E: Identificador y nombre
+        E->>S: Orden de conversión + JWT interno
+        S->>D: Buscar tasa del par
+        alt Tasa disponible e importe válido
+            D-->>S: Tasa
+            S->>S: Calcular, redondear y preparar auditoría
+            S->>D: Insertar conversión
+            D-->>S: Registro guardado
+            S-->>E: 201 CONVERSION_SUCCESS
+            E-->>Cliente: Resultado y mensaje funcional
+        else Falta la tasa o el importe no es válido
+            S-->>E: Error 400 o 404
+            E-->>Cliente: Código y mensaje funcional
         end
-    else Missing user or provider failure
-        GoREST-->>Experience: Error
-        Experience-->>Client: HTTP 404, 502 or 504
+    else Usuario inexistente o error del proveedor
+        G-->>E: Error de consulta
+        E-->>Cliente: 404, 502 o 504
     end
 ```
 
-## Data ownership
+El resultado se registra antes de responder al cliente. La tasa aplicada queda almacenada con la conversión. No se reintentan automáticamente las operaciones de escritura, porque un timeout no garantiza que la operación no haya llegado a persistirse.
+
+## Distribución local con Docker
 
 ```mermaid
-erDiagram
-    EXCHANGE_RATES {
-        string source_currency PK
-        string target_currency PK
-        decimal rate
-        string updated_by
-        timestamp updated_at
-    }
-    CONVERSIONS {
-        string id PK
-        long user_id
-        string user_name
-        string requested_by
-        decimal initial_amount
-        decimal final_amount
-        string source_currency
-        string target_currency
-        decimal applied_rate
-        timestamp created_at
-    }
+flowchart LR
+    B["Navegador / cliente local"] -->|"127.0.0.1:3000"| W["Documentación / Nginx"]
+    B -->|"127.0.0.1:8081"| E["Experiencia"]
+    E -->|"Red backend interna"| S["Soporte · 8082"]
+    E -->|"Red edge · salida HTTPS"| G["GoREST"]
+    S --> V[("Volumen exchange-data")]
+    V --- H["Archivo H2"]
 ```
 
-There is intentionally no foreign key from historical conversions to mutable rates: the historical snapshot is stored directly. Each successful conversion and its audit are inserted in one statement. A rate update affects future conversions, not past ones. Retrieval is scoped to the authenticated actor. No conversion is retried automatically.
+Soporte no publica un puerto hacia el equipo anfitrión. Experiencia pertenece a la red interna y a una segunda red con salida hacia GoREST. La documentación tiene su propia red y no recibe claves de las APIs.
 
-## Cross-cutting concerns
-
-- Public and internal JWTs use separate externally provided HS256 secrets, expected issuer, single audience, matching scope, expiration and subject validation.
-- Stateless bearer authentication, no session cookies. CSRF disabled because authentication uses bearer headers, not automatically attached cookies.
-- BCrypt verification offloaded to a bounded elastic scheduler. No blocking production data access. Remote operations have a bounded configurable timeout.
-- Stable Spanish application response codes; checked domain exception and unchecked application exception flow through the reactive error channel.
-- Local-only demonstration; the two service endpoints should be private/internal as appropriate in production.
+La [guía de ejecución](deployment-guide.md) explica cómo arrancar los servicios y verificar su estado. La [guía de seguridad](security-design.md) describe las limitaciones de este entorno local.

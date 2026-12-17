@@ -17,3 +17,13 @@ app:
     username: ${APP_LOGIN_USERNAME}
     password: ${APP_LOGIN_PASSWORD}
   dependency-timeout: ${APP_DEPENDENCY_TIMEOUT:3s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

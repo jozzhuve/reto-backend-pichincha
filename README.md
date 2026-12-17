@@ -1,92 +1,63 @@
 # Reto backend Pichincha
 
-Two independent Java 21 / Spring Boot 3.5 reactive APIs for currency exchange. Experience validates the customer via GoREST and orchestrates support; support owns H2 through R2DBC and persists conversion audit. See [architecture](docs/architecture.md), [ADR](docs/adr/0001-design-decisions.md) and [test matrix](docs/test-matrix.md).
+Solución de conversión de moneda con Java 21, Spring Boot, WebFlux, R2DBC, H2 y JWT. La API de Experiencia autentica al solicitante y verifica el usuario en GoREST; Soporte administra las tasas, calcula y registra las conversiones.
 
-## Prerequisites
+## Arranque local con Docker
 
-- JDK 21 and Maven 3.9.x (prefer 3.9.12 or later).
-- Network access for Maven dependencies; GoREST access only for manual live demonstrations.
-- NVD_API_KEY supplied by the operator for security/release.
-- No Docker, external database or cloud deployment is required.
+Requiere Docker Compose v2 y acceso a Internet para la primera compilación. No es necesario instalar Java, Maven ni Node.js para levantar las aplicaciones y el portal.
 
-## Build and run
-
-From repository root, package both independent executable JARs:
+Desde la raíz del repositorio, en Bash:
 
 ```bash
-mvn -B package
-```
-
-Supply these variables to each process using a secure local mechanism (the commands below generate temporary demonstration keys in the current shell). Never commit actual values.
-
-```bash
+export APP_LOGIN_USERNAME=demo
 export APP_JWT_SECRET="$(openssl rand -base64 32)"
 export APP_SUPPORT_JWT_SECRET="$(openssl rand -base64 32)"
-export APP_LOGIN_USERNAME=demo
-read -r -s -p 'Demo password (12-72 bytes): ' APP_LOGIN_PASSWORD
+read -r -s -p 'Contraseña local (12 a 72 bytes): ' APP_LOGIN_PASSWORD
 printf '\n'
 export APP_LOGIN_PASSWORD
+
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
 ```
 
-Run support on port 8082 and experience on port 8081, using the same **support signing key** in both processes. The public key and login configuration are only needed by experience. If using different terminals, supply the same generated values through your secure environment mechanism; do not regenerate the shared support key.
+| Servicio | Dirección |
+|---|---|
+| Portal Docusaurus | http://localhost:3000 |
+| Swagger de Experiencia | http://localhost:8081/swagger-ui.html |
+| Health de Experiencia | http://localhost:8081/actuator/health |
+| Soporte | Red interna de Docker, puerto 8082 |
+| H2 | Volumen persistente exchange-data |
 
-```bash
-java -jar support-api/target/support-api-1.0.0-SNAPSHOT-exec.jar
-```
+El puerto 8082 no se publica al anfitrión. Las claves JWT deben ser distintas y permanecer fuera del repositorio. La guía incluye también el arranque sin Docker y la construcción independiente del portal.
 
-```bash
-java -jar experience-api/target/experience-api-1.0.0-SNAPSHOT-exec.jar
-```
+## Documentación
 
-Default H2 is a local file (`pichincha-db.mv.db`); `APP_DB_URL` can select a different R2DBC H2 destination. Both APIs bind to loopback by default. Do not expose this demonstration configuration publicly.
+La carpeta [docs/](docs/) contiene las fuentes Markdown que Docusaurus publica. No se mantienen dos versiones de los mismos documentos.
 
-Swagger:
-- Experience: http://127.0.0.1:8081/swagger-ui.html
-- Support: http://127.0.0.1:8082/swagger-ui.html
+| Documento | Contenido |
+|---|---|
+| [Inicio](docs/index.md) | Alcance y navegación |
+| [Reglas de negocio](docs/functional-requirements.md) | Requisitos y decisiones funcionales |
+| [Arquitectura](docs/architecture.md) | Componentes y diagramas de secuencia y despliegue |
+| [Diseño técnico](docs/technical-design.md) | Programación reactiva, cálculo y excepciones |
+| [Datos](docs/database-design.md) | Esquema y auditoría |
+| [Seguridad](docs/security-design.md) | JWT y límites del entorno |
+| [Puesta en marcha](docs/deployment-guide.md) | Docker, ejecución local y Postman |
+| [Contratos REST](docs/api-contracts.md) | Endpoints, solicitudes y errores |
+| [Calidad y certificación](docs/quality-gates.md) | Gates y reportes |
+| [Matriz de pruebas](docs/test-matrix.md) | Escenarios y cobertura funcional |
+| [Pruebas de carga](docs/performance-testing.md) | Gatling y objetivos |
+| [Trazabilidad](docs/requirements-traceability.md) | Requisitos frente a implementación y evidencia |
+| [Decisiones](docs/adr/0001-design-decisions.md) | Diseño del backend |
+| [Docker y documentación](docs/adr/0002-docker-documentation.md) | Decisión de empaquetado |
+| [Sustentación](docs/interview-guide.md) | Fundamentos del diseño |
 
-Import [Postman collection](postman/Pichincha.postman_collection.json). Set the collection username, password and a currently valid GoREST user ID locally; run login, create a directed rate, convert, query history, and update the rate. No passwords or JWTs are stored in the versioned collection.
+La colección [Postman](postman/Pichincha.postman_collection.json) permite probar los flujos principales. Usa un usuario que exista en GoREST y las credenciales de la cuenta local. Las reglas de contribución se encuentran en [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## REST contracts
+## Verificación del backend
 
-| Method | Experience path | Support path |
-|---|---|---|
-| POST | /auth/token | Not applicable |
-| POST | /api/v1/exchange-rates | /internal/v1/exchange-rates |
-| GET | /api/v1/exchange-rates/{source}/{target} | /internal/v1/exchange-rates/{source}/{target} |
-| PUT | /api/v1/exchange-rates/{source}/{target} | /internal/v1/exchange-rates/{source}/{target} |
-| POST | /api/v1/conversions | /internal/v1/conversions |
-| GET | /api/v1/conversions/{id} | /internal/v1/conversions/{id} |
-
-Public conversion request:
-
-```json
-{"userId":1,"amount":100,"sourceCurrency":"USD","targetCurrency":"PEN"}
-```
-
-Illustrative successful response (assuming the rate and a valid user exist):
-
-```json
-{
-  "id":"9a47f0b5-2fae-4af9-a9d8-59b67a168d03",
-  "userId":1,
-  "userName":"Verified user",
-  "requestedBy":"demo",
-  "amount":100,
-  "convertedAmount":375.00,
-  "sourceCurrency":"USD",
-  "targetCurrency":"PEN",
-  "exchangeRate":3.75,
-  "createdAt":"2026-01-01T00:00:00Z",
-  "code":"CONVERSION_SUCCESS",
-  "message":"Conversión realizada correctamente."
-}
-```
-
-Functional error: `{"code":"RATE_NOT_FOUND","message":"No existe un tipo de cambio para las monedas solicitadas."}` (404). HTTP 400 validation, 401 authentication, 404 missing resource, 409 duplicate, 502 invalid/unavailable downstream and 504 downstream timeout. Security filters return standard 401/403 responses rather than application exception envelopes.
-
-## Official quality gates
-
-Run from repository root using Java 21:
+Los controles se ejecutan desde la raíz, con Java 21 y Maven:
 
 ```bash
 ./scripts/run_backend_tests.sh quality
@@ -96,24 +67,10 @@ Run from repository root using Java 21:
 ./scripts/run_backend_tests.sh release
 ```
 
-| Gate | Scope | Passing condition |
-|---|---|---|
-| quality | JUnit, integration, ArchUnit, Checkstyle, PMD, CPD, SpotBugs + FindSecBugs, JaCoCo | All tests and checks pass; instructions ≥74%, branches ≥52%, lines ≥75% per applicable bundle |
-| karate | Real experience and support applications, real JWT, R2DBC H2, deterministic HTTP GoREST double | All discovered scenarios pass, nonempty discovery |
-| security | OWASP Dependency-Check with NVD data | No unsuppressed finding with CVSS ≥7; no unused suppression |
-| load | Gatling local end-to-end conversion and history | Failure percentage ≤1%, p95 ≤1500ms and positive successful request count |
-| release | Quality, coverage, Karate and security, one Maven reactor cycle | All constituent checks pass |
+El gate release reúne calidad, cobertura, Karate y seguridad. Gatling se ejecuta por separado. Para security y release se requiere NVD_API_KEY. La compilación normal de la imagen Docker no sustituye estos controles.
 
-The `load` profile is intentionally independent from Karate to avoid their test-library classpath interaction. Both `release` and `load` must pass before interview delivery. Load defaults: open workload ramps to 20 users/s in 10s, sustains for 30s; each user creates and retrieves a conversion. It measures the local controlled flow, not GoREST's production capacity. No assertion is reported as passing until actually executed.
+## Estado de la entrega
 
-Quality configurations originate from `pukllay-core` commit `9dd56fa6e292fa491f5a4bdc127ec2dc70ba3965`. Thresholds, rule sets and plugin versions are preserved; domain-specific exemptions and irrelevant OWASP suppressions are excluded. Checkstyle additionally enforces Javadoc presence.
+La implementación, las pruebas y los archivos de configuración están disponibles en la rama de trabajo. No se han certificado aún la compilación Maven, la construcción de Docusaurus, el levantamiento de Docker, los resultados de los gates ni las métricas de Gatling en este entorno.
 
-Reports: module `target/surefire-reports`, `target/site/jacoco`, `target/checkstyle-result.xml`, `target/pmd.xml`, `target/spotbugsXml.xml`, `target/dependency-check`; Karate in `acceptance-tests/target/karate-reports`; Gatling in `acceptance-tests/target/gatling`.
-
-## Certification status
-
-Code, configurations and tests are supplied. Maven execution and measured coverage, SCA findings and performance results are not certified in the authoring environment. Run the gates and retain their real reports before submission.
-
-## Demonstration scope
-
-Login is a single externally configured demo account; the authenticated requester and externally validated beneficiary are deliberately distinct. For production, replace demo login with a governed identity provider, role-based rate administration, TLS, service identity, network policy, secrets manager, idempotency, monitoring and a resilient production database. These are not claimed as requirements implemented by this challenge.
+Este proyecto se limita a la evaluación técnica local. El logotipo se utiliza para identificar el contexto del reto; no se trata de una aplicación oficial de Banco Pichincha.

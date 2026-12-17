@@ -33,3 +33,10 @@ replay_pid*
 *.jks
 *.p12
 *.pem
+
+# Docusaurus: local dependencies, generated assets and site build
+website/node_modules/
+website/.docusaurus/
+website/.cache/
+website/build/
+website/static/img/banco-pichincha.svg

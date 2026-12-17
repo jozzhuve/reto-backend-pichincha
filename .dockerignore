@@ -1,0 +1,23 @@
+# No enviar datos locales, credenciales ni artefactos de compilación.
+.git
+**/.git
+**/target
+**/node_modules
+**/.docusaurus
+**/.cache
+website/build
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+**/*.mv.db
+**/*.trace.db
+**/*.jks
+**/*.p12
+**/*.pem
+**/*.key
+**/*.log
+**/.idea
+**/.vscode
+**/.DS_Store

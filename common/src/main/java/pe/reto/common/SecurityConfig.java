@@ -62,6 +62,7 @@ public class SecurityConfig {
                 .requestCache(ServerHttpSecurity.RequestCacheSpec::disable)
                 .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
                 .authorizeExchange(registry -> {
+                    registry.pathMatchers("/actuator/health").permitAll();
                     registry.pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**").permitAll();
                     if ("experience".equals(audience)) {
                         registry.pathMatchers("/auth/token").permitAll();

@@ -1,0 +1,69 @@
+---
+title: Calidad y certificación
+---
+
+La revisión técnica no se limita a comprobar que la API responda. También se revisan las reglas de programación, los límites de arquitectura, la cobertura, el riesgo de las dependencias y el comportamiento bajo carga.
+
+## Controles disponibles
+
+Desde la raíz del repositorio, con Java 21 y Maven:
+
+```bash
+./scripts/run_backend_tests.sh quality
+./scripts/run_backend_tests.sh karate
+./scripts/run_backend_tests.sh security
+./scripts/run_backend_tests.sh load
+./scripts/run_backend_tests.sh release
+```
+
+Cada comando devuelve un código distinto de cero si falla algún control. No es necesario ejecutar todos los comandos uno detrás de otro para volver a certificar el mismo código: `release` reúne calidad, cobertura, pruebas funcionales y seguridad; `load` comprueba el rendimiento por separado.
+
+| Gate | Qué verifica |
+|---|---|
+| quality | JUnit, integración, ArchUnit, Checkstyle, PMD, CPD, SpotBugs, FindSecBugs y JaCoCo |
+| karate | Casos de éxito y error mediante HTTP contra las dos APIs |
+| security | Vulnerabilidades conocidas de las dependencias con OWASP Dependency-Check |
+| load | Conversiones y lecturas del histórico bajo carga con Gatling |
+| release | Calidad, cobertura, Karate y seguridad en un ciclo Maven |
+
+## Reglas y umbrales
+
+| Control | Condición |
+|---|---|
+| Checkstyle | Sin infracciones, incluye presencia de JavaDoc |
+| PMD y SpotBugs | Sin infracciones según las reglas configuradas |
+| CPD | Duplicación evaluada con un umbral de 75 tokens |
+| ArchUnit | Se respetan los límites de los servicios y sus puertos |
+| JaCoCo, instrucciones | Cobertura mínima de 74 % por módulo aplicable |
+| JaCoCo, líneas | Cobertura mínima de 75 % |
+| JaCoCo, ramas | Cobertura mínima de 52 % |
+| OWASP | El build falla con hallazgos no suprimidos de CVSS igual o superior a 7 |
+| Karate | Todos los escenarios descubiertos pasan; no se admite una suite vacía |
+| Gatling | P95 de hasta 1500 ms, como máximo 1 % de fallos y solicitudes exitosas |
+
+Los umbrales son criterios de aprobación, no resultados medidos. Las supresiones de otros dominios no se trasladan automáticamente. En OWASP, cualquier excepción futura requiere evidencia de falso positivo, identificación del paquete y de la vulnerabilidad, y una fecha de expiración.
+
+Para los gates `security` y `release` se requiere la variable `NVD_API_KEY` configurada externamente. Su valor nunca debe aparecer en los documentos ni en los reportes compartidos.
+
+## Evidencias
+
+| Reporte | Ubicación relativa al módulo |
+|---|---|
+| JUnit / integración | target/surefire-reports |
+| JaCoCo | target/site/jacoco |
+| Checkstyle | target/checkstyle-result.xml |
+| PMD | target/pmd.xml |
+| SpotBugs | target/spotbugsXml.xml |
+| OWASP | target/dependency-check |
+| Karate | acceptance-tests/target/karate-reports (desde la raíz) |
+| Gatling | acceptance-tests/target/gatling (desde la raíz) |
+
+Para certificar una entrega se deben conservar los reportes asociados al commit evaluado. No se considera aprobado un gate únicamente porque su configuración esté presente en el repositorio.
+
+## Documentación
+
+El portal utiliza Docusaurus y el build falla si detecta enlaces internos rotos. El script de preparación verifica la imagen del logotipo. La compilación del sitio no forma parte del gate Maven y se comprueba de manera independiente mediante `npm run build` o durante la construcción de su imagen Docker.
+
+## Estado
+
+Los perfiles y las pruebas están disponibles. No se han certificado todavía los resultados de Maven, OWASP, Gatling ni del build del portal en este entorno. La [matriz de pruebas](test-matrix.md) identifica las comprobaciones implementadas.

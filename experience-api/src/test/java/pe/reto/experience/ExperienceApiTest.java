@@ -42,6 +42,14 @@ class ExperienceApiTest {
     @MockitoBean
     private ExchangeGateway gateway;
 
+    /** Reports service health without disclosing component or configuration details. */
+    @Test
+    void exposesOnlyMinimalHealth() {
+        client.get().uri("/actuator/health").exchange().expectStatus().isOk()
+                .expectBody().jsonPath("$.status").isEqualTo("UP").jsonPath("$.components").doesNotExist();
+        client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
+    }
+
     /** Supplies ephemeral test-only credentials; no production configuration is required. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {

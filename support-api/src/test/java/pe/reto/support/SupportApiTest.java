@@ -27,6 +27,14 @@ class SupportApiTest {
     @Autowired
     private WebTestClient client;
 
+    /** Reports service health without disclosing component or configuration details. */
+    @Test
+    void exposesOnlyMinimalHealth() {
+        client.get().uri("/actuator/health").exchange().expectStatus().isOk()
+                .expectBody().jsonPath("$.status").isEqualTo("UP").jsonPath("$.components").doesNotExist();
+        client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
+    }
+
     /** Generates ephemeral test credentials and an isolated H2 database. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
