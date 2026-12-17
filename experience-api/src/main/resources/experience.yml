@@ -1,0 +1,19 @@
+server:
+  port: 8081
+  address: ${APP_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: experience-api
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    issuer: pichincha-demo
+    audience: experience
+  support:
+    secret: ${APP_SUPPORT_JWT_SECRET}
+    url: ${APP_SUPPORT_URL:http://127.0.0.1:8082}
+  gorest-url: ${APP_GOREST_URL:https://gorest.co.in/public/v2}
+  login:
+    username: ${APP_LOGIN_USERNAME}
+    password: ${APP_LOGIN_PASSWORD}
+  dependency-timeout: ${APP_DEPENDENCY_TIMEOUT:3s}

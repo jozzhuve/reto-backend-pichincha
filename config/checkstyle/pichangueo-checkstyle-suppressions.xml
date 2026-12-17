@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+    <!-- Tests: scenarios may keep literal fixtures and longer end-to-end flows. -->
+    <suppress checks="MagicNumber" files="src[/\\]test[/\\]java[/\\].*"/>
+    <suppress checks="MultipleStringLiterals" files="src[/\\]test[/\\]java[/\\].*"/>
+    <suppress checks="MethodLength" files="src[/\\]test[/\\]java[/\\].*"/>
+
+    <!-- Equivalent to the PUKLLAY entry point exemption; Spring owns both application classes. -->
+    <suppress checks="HideUtilityClassConstructor"
+              files="(SupportApplication|ExperienceApplication)\.java"/>
+</suppressions>

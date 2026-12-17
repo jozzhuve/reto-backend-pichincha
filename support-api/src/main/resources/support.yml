@@ -1,0 +1,18 @@
+server:
+  port: 8082
+  address: ${APP_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: support-api
+  r2dbc:
+    url: ${APP_DB_URL:r2dbc:h2:file:///./pichincha-db}
+    username: ${APP_DB_USERNAME:sa}
+    password: ${APP_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+app:
+  jwt:
+    secret: ${APP_SUPPORT_JWT_SECRET}
+    issuer: pichincha-demo
+    audience: support

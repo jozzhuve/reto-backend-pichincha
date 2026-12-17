@@ -1,0 +1,16 @@
+# ADR 0001 — challenge decisions
+Status: Accepted for demonstration; runtime certification pending.
+
+## Decisions and rationale
+
+1. **Two runnable applications, one Maven reactor.** Experience owns customer validation and orchestration; support is the sole owner of rates, monetary calculation, data and functional audit. No third application is introduced.
+2. **WebFlux, Reactor and R2DBC H2.** JDBC/JPA would introduce blocking database I/O. Explicit port interfaces keep adapters replaceable without changing the use cases.
+3. **Directed currency pairs.** Registration and update are separate operations. No automatic reciprocal rate or implicit same-currency conversion. Duplicate creation returns 409, missing rate 404. BigDecimal and ISO 4217 fraction digits are used with HALF_UP rounding.
+4. **Immutable audit snapshot.** Each successful conversion records verified user ID and name, authenticated JWT subject, original and converted amounts, directed pair, applied rate and UTC creation time. Failed conversions return functional errors; there is no failed-attempt audit table because the challenge requests audit for performed conversions.
+5. **Identity separation.** The supplied external user ID denotes the beneficiary; the requester is the authenticated actor. The requirement does not specify that the two are the same. No client-supplied actor is trusted. One configured local account can administer rates for the demo. Production roles and governed identity would be separate design decisions.
+6. **JWT audience and key isolation.** Experience signs an internal short-lived support token using a different key. Support cannot accept an experience-audience token. HS256 is appropriate for a controlled demo; asymmetric identity and TLS are production extensions.
+7. **Error classification.** Checked ConversionValidationException represents recoverable domain validation. Unchecked ApiException represents REST application errors, conflicts and dependency failures. Mono.fromCallable preserves checked failures as reactive signals rather than using sneaky throws.
+8. **Deterministic certification.** Karate and Gatling start both real applications on loopback ephemeral ports and use actual H2/JWT. Only GoREST is simulated; live GoREST is used in manual Postman tests. This avoids dependence on public data or provider throttling during automated tests.
+9. **Quality inheritance.** PUKLLAY Core source commit 9dd56fa6e292fa491f5a4bdc127ec2dc70ba3965 supplies plugin versions, thresholds and core rule sets. Adapted Maven reactor paths and only applicable suppressions; added Javadoc checks. No product-specific false positive is copied. Release retains PUKLLAY's one-cycle semantics; the new Gatling load gate runs separately because of test classpath isolation. Both results are required for submission.
+10. **Performance target.** 20 virtual users/s, p95 ≤1500ms and failure percentage ≤1% are proposed local acceptance thresholds, not business SLA or measured results. No load is directed at live GoREST.
+11. **Scope boundary.** No deployment, containers, workflow execution, secret provisioning or unrequested infrastructure. The demo does not represent bank production security, distributed idempotency or regulatory compliance.
