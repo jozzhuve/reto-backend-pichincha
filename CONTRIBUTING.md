@@ -11,7 +11,7 @@ El objetivo del repositorio es resolver el reto de conversión de moneda con dos
 - Las claves JWT son distintas para cada servicio; no se versionan credenciales, tokens, bases de datos ni reportes generados.
 - Las clases, constructores y métodos Java se documentan con JavaDoc. Los tests deben incluir casos favorables y negativos, y no se reducen los umbrales ni se eliminan pruebas para superar un control.
 - La documentación vive en `docs/`. Docusaurus la publica sin duplicar archivos. Si cambia una regla de negocio o un endpoint, se actualiza su contrato y su trazabilidad.
-- Antes de entregar se ejecutan los gates `quality`, `karate`, `security`, `load` y `release` definidos en `scripts/run_backend_tests.sh`. Los resultados se sustentan con los reportes, no con la sola presencia de las configuraciones.
+- Antes de entregar se ejecutan los gates `quality`, `karate`, `security`, `load` y `release` definidos en `scripts/run_backend_tests.sh`, mediante `compose.certification.yml`. Los resultados se sustentan con los reportes, no con la sola presencia de las configuraciones.
 
 ## Referencia del perfil de calidad
 
@@ -19,4 +19,4 @@ El perfil se tomó de PUKLLAY Core (commit `9dd56fa6e292fa491f5a4bdc127ec2dc70ba
 
 ## Convenciones de entrega
 
-Se conserva la rama principal sin código de evaluación hasta la revisión correspondiente. Los cambios son acotados, verificables y sin secretos. Si un control no puede ejecutarse, se registra como no certificado.
+Se conserva la rama principal sin código de evaluación hasta la revisión correspondiente. Los cambios son acotados, verificables y sin secretos. Los mensajes de commit se escriben en español, describiendo el cambio de forma concreta y sin prefijos. Si un control no puede ejecutarse, se registra como no certificado.

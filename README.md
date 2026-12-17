@@ -4,7 +4,7 @@ Solución de conversión de moneda con Java 21, Spring Boot, WebFlux, R2DBC, H2 
 
 ## Arranque local con Docker
 
-Requiere Docker Compose v2 y acceso a Internet para la primera compilación. No es necesario instalar Java, Maven ni Node.js para levantar las aplicaciones y el portal.
+Requiere Docker Compose v2 y acceso a Internet para la primera compilación. No es necesario instalar Java, Maven ni Node.js para levantar las aplicaciones, el portal o ejecutar los controles de calidad.
 
 Desde la raíz del repositorio, en Bash:
 
@@ -29,7 +29,7 @@ docker compose ps
 | Soporte | Red interna de Docker, puerto 8082 |
 | H2 | Volumen persistente exchange-data |
 
-El puerto 8082 no se publica al anfitrión. Las claves JWT deben ser distintas y permanecer fuera del repositorio. La guía incluye también el arranque sin Docker y la construcción independiente del portal.
+El puerto 8082 no se publica al anfitrión. Las claves JWT deben ser distintas y permanecer fuera del repositorio. La guía incluye la construcción independiente del portal mediante Docker.
 
 ## Documentación
 
@@ -57,17 +57,17 @@ La colección [Postman](postman/Pichincha.postman_collection.json) permite proba
 
 ## Verificación del backend
 
-Los controles se ejecutan desde la raíz, con Java 21 y Maven:
+Los controles se ejecutan desde la raíz en un contenedor Maven con Java 21, independiente de las APIs y del portal. No se necesitan las credenciales de las aplicaciones para ejecutar las pruebas.
 
 ```bash
-./scripts/run_backend_tests.sh quality
-./scripts/run_backend_tests.sh karate
-./scripts/run_backend_tests.sh security
-./scripts/run_backend_tests.sh load
-./scripts/run_backend_tests.sh release
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification quality
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification karate
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification security
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification load
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification release
 ```
 
-El gate release reúne calidad, cobertura, Karate y seguridad. Gatling se ejecuta por separado. Para security y release se requiere NVD_API_KEY. La compilación normal de la imagen Docker no sustituye estos controles.
+El gate release reúne calidad, cobertura, Karate y seguridad. Gatling se ejecuta por separado. Para security y release se requiere NVD_API_KEY en el entorno de la terminal. La compilación normal de la imagen Docker no sustituye estos controles. Los reportes se conservan en los directorios `target/` de los módulos; las dependencias de Maven se conservan en un volumen Docker.
 
 ## Estado de la entrega
 

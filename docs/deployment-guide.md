@@ -4,7 +4,7 @@ title: Puesta en marcha
 
 ## Con Docker Compose
 
-Para la evaluación local basta con Docker y Docker Compose v2. Las imágenes se encargan de compilar Java y de construir el sitio de documentación, por lo que no es necesario instalar Maven, Java o Node.js en el equipo anfitrión.
+Para la evaluación local basta con Docker y Docker Compose v2. Las imágenes se encargan de compilar Java y de construir el sitio de documentación, por lo que no es necesario instalar Maven, Java o Node.js en el equipo anfitrión, tampoco para la certificación.
 
 La primera compilación requiere conexión a los registros de imágenes, los repositorios Maven y npm, y a la fuente pública de la imagen del logotipo. La conversión manual requiere acceso a GoREST.
 
@@ -59,45 +59,19 @@ Abre Swagger o importa `postman/Pichincha.postman_collection.json`. Usa el nombr
 
 Primero obtén el token. Registra una tasa para un par que aún no exista, crea una conversión, actualiza la tasa y vuelve a consultar el registro original. Los contratos y los códigos funcionales se detallan en [Contratos REST](api-contracts.md).
 
-En Compose no se expone Soporte directamente. El ítem de Postman que prueba el rechazo de un token público por Soporte está pensado para el arranque local de las dos aplicaciones sin Docker. Karate verifica ese caso automáticamente en su propio entorno aislado.
-
-## Ejecución sin Docker
-
-Como alternativa, con Java 21 y Maven disponibles:
-
-```bash
-mvn -B package
-java -jar support-api/target/support-api-1.0.0-SNAPSHOT-exec.jar
-```
-
-En otra terminal, utilizando las mismas variables requeridas, ejecuta:
-
-```bash
-java -jar experience-api/target/experience-api-1.0.0-SNAPSHOT-exec.jar
-```
-
-Los dos servicios se enlazan a loopback por defecto. En este modo se puede abrir también Swagger de Soporte en el puerto 8082.
+En Compose no se expone Soporte directamente. El ítem de Postman que prueba el rechazo de un token público por Soporte no se ejecuta desde el anfitrión con esta topología. Karate verifica ese caso automáticamente en su propio entorno aislado.
 
 ## Construcción del portal por separado
 
-Con Node.js 22, desde la raíz del repositorio:
+Si solo necesitas navegar por la documentación, construye y ejecuta su imagen sin iniciar el backend ni configurar las claves de las aplicaciones:
 
 ```bash
-cd website
-npm install
-npm run start
+docker build -f website/Dockerfile -t pichincha-documentacion .
+docker run --rm -p 127.0.0.1:3000:8080 pichincha-documentacion
 ```
 
-Para generar el sitio estático:
-
-```bash
-npm run build
-```
-
-El resultado queda en `website/build/`. Los scripts de inicio y compilación verifican el logotipo de referencia antes de incorporarlo a los archivos estáticos. El contenido se toma de la carpeta `docs/`, no de una copia adicional.
-
-La configuración usa Docusaurus 3.10.2. Las dependencias directas tienen versiones fijas. El lockfile se debe generar y revisar en la primera instalación reproducible; no se ha certificado todavía esa resolución de dependencias.
+La configuración usa Docusaurus 3.10.2 y Node.js 22 dentro de la imagen. El build verifica el logotipo y utiliza la carpeta `docs/` como fuente única. Las dependencias directas tienen versiones fijas. El lockfile se debe generar y revisar en la primera instalación reproducible; no se ha certificado todavía esa resolución de dependencias.
 
 ## Certificación
 
-El levantamiento de los contenedores no reemplaza los controles del backend. La imagen Maven ejecuta las pruebas de la configuración normal durante package. Karate, cobertura, análisis estático, vulnerabilidades y Gatling requieren los [gates de calidad](quality-gates.md).
+El levantamiento de los contenedores no reemplaza los controles del backend. La imagen Maven ejecuta las pruebas de la configuración normal durante package. Karate, cobertura, análisis estático, vulnerabilidades y Gatling se ejecutan en un contenedor independiente definido en `compose.certification.yml`. Consulta los [gates de calidad](quality-gates.md).

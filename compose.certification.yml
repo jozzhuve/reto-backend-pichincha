@@ -1,0 +1,22 @@
+# Entorno de pruebas independiente de los servicios de ejecución.
+services:
+  certification:
+    image: maven:3.9.12-eclipse-temurin-21
+    working_dir: /workspace
+    entrypoint: [ "bash", "/workspace/scripts/run_backend_tests.sh" ]
+    command: [ "quality" ]
+    environment:
+      - NVD_API_KEY
+    volumes:
+      - ./pom.xml:/workspace/pom.xml:ro
+      - ./config:/workspace/config:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./common:/workspace/common
+      - ./support-api:/workspace/support-api
+      - ./experience-api:/workspace/experience-api
+      - ./acceptance-tests:/workspace/acceptance-tests
+      - ./target:/workspace/target
+      - maven-cache:/root/.m2/repository
+
+volumes:
+  maven-cache:

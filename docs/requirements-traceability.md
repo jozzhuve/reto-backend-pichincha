@@ -37,6 +37,7 @@ Esta matriz relaciona los puntos visibles del enunciado con el código y la evid
 | Vulnerabilidades | OWASP Dependency-Check | Gate security |
 | JavaDoc | Comentarios Java y comprobaciones Checkstyle | Gate quality |
 | Arranque local | Dockerfile y compose.yml | Docker Compose y health checks |
+| Certificación en contenedor | compose.certification.yml | Gates ejecutados con Docker Compose |
 | Portal de documentación | Docusaurus con Mermaid y Nginx | Compilación y consulta del sitio |
 
 ## Cómo cerrar la evaluación

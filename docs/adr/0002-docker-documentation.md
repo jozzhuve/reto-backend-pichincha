@@ -33,4 +33,6 @@ La primera compilación requiere acceso a los registros de imágenes, Maven, npm
 
 Las dependencias directas de Docusaurus se fijan a versiones concretas. La generación y revisión del package-lock queda pendiente de la primera instalación reproducible, por lo que aún no se afirma una compilación completamente reproducible.
 
+La certificación utiliza otro archivo Compose, `compose.certification.yml`, con Maven 3.9.12 y Java 21. Los controles se ejecutan sin levantar las aplicaciones ni configurar sus secretos. Se conservan los reportes en el repositorio local y las dependencias en un volumen dedicado.
+
 No se han agregado pipelines ni despliegues externos. La compilación de las imágenes y los gates deben verificarse antes de considerar cerrada la entrega.

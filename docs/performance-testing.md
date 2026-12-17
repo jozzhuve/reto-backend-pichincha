@@ -37,13 +37,14 @@ La simulación también requiere que exista un número positivo de solicitudes e
 ## Ejecución
 
 ```bash
-./scripts/run_backend_tests.sh load
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification load
 ```
 
 Para ajustar la carga en un entorno autorizado:
 
 ```bash
-mvn -B -pl acceptance-tests -am verify -Pload \
+docker compose -f compose.certification.yml -p reto-certificacion run --rm --entrypoint mvn certification \
+  -B -pl acceptance-tests -am verify -Pload \
   -Dload.usersPerSecond=20 \
   -Dload.rampSeconds=10 \
   -Dload.durationSeconds=30 \

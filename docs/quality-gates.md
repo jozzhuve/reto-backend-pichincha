@@ -6,15 +6,17 @@ La revisión técnica no se limita a comprobar que la API responda. También se 
 
 ## Controles disponibles
 
-Desde la raíz del repositorio, con Java 21 y Maven:
+Desde la raíz del repositorio, con Docker Compose:
 
 ```bash
-./scripts/run_backend_tests.sh quality
-./scripts/run_backend_tests.sh karate
-./scripts/run_backend_tests.sh security
-./scripts/run_backend_tests.sh load
-./scripts/run_backend_tests.sh release
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification quality
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification karate
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification security
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification load
+docker compose -f compose.certification.yml -p reto-certificacion run --rm certification release
 ```
+
+El contenedor utiliza Maven 3.9.12 y Java 21. No requiere que las APIs, H2 o Docusaurus estén levantados ni utiliza las claves de las aplicaciones. Karate y Gatling inicializan sus propios servicios durante la prueba. El código se monta desde el repositorio, los reportes se conservan en los directorios `target/` y el caché de Maven queda en un volumen Docker dedicado.
 
 Cada comando devuelve un código distinto de cero si falla algún control. No es necesario ejecutar todos los comandos uno detrás de otro para volver a certificar el mismo código: `release` reúne calidad, cobertura, pruebas funcionales y seguridad; `load` comprueba el rendimiento por separado.
 
@@ -62,7 +64,7 @@ Para certificar una entrega se deben conservar los reportes asociados al commit 
 
 ## Documentación
 
-El portal utiliza Docusaurus y el build falla si detecta enlaces internos rotos. El script de preparación verifica la imagen del logotipo. La compilación del sitio no forma parte del gate Maven y se comprueba de manera independiente mediante `npm run build` o durante la construcción de su imagen Docker.
+El portal utiliza Docusaurus y el build falla si detecta enlaces internos rotos. El script de preparación verifica la imagen del logotipo. La compilación del sitio no forma parte del gate Maven y se comprueba de manera independiente durante la construcción de su imagen Docker.
 
 ## Estado
 
