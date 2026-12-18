@@ -3,7 +3,7 @@ title: ADR 0002 · Docker y documentación
 sidebar_label: Docker y documentación
 ---
 
-**Estado:** configuración incorporada; compilación y levantamiento pendientes de certificación.
+**Estado:** compilación y levantamiento local comprobados el 17 de diciembre de 2026, con los tres contenedores saludables (`9e07ada`).
 
 ## Contexto
 

@@ -75,7 +75,7 @@ La certificación local en Docker del 17 de diciembre de 2026 registró compilac
 | Pruebas funcionales Karate | Aprobado |
 | Gatling (`ab5a3d4`) | Aprobado: 1410 solicitudes exitosas, 0 % de fallos y P95 de 11 ms |
 | OWASP Dependency-Check | Sin evidencia de ejecución |
-| Construcción de Docusaurus y arranque de las APIs | Sin evidencia de ejecución |
+| Construcción de Docusaurus y arranque de las APIs (`9e07ada`) | Aprobado: los tres servicios en estado `healthy` |
 
 Los resultados de carga se detallan en [Pruebas de carga](docs/performance-testing.md). No se declara aprobado el gate `release` sin evidencia del análisis de dependencias.
 

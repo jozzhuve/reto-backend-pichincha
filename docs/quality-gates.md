@@ -78,4 +78,6 @@ El portal utiliza Docusaurus y el build falla si detecta enlaces internos rotos.
 
 En las ejecuciones locales en Docker del 17 de diciembre de 2026, Maven, los controles de calidad, cobertura y Karate finalizaron satisfactoriamente antes del ajuste de Gatling. La prueba de carga del commit `ab5a3d4` también finalizó con `PICHINCHA gate load: PASS`.
 
-El análisis OWASP y la construcción del portal aún no cuentan con evidencia de ejecución. Los resultados y el reporte de carga se describen en [Pruebas de carga](performance-testing.md); la [matriz de pruebas](test-matrix.md) identifica las comprobaciones implementadas.
+El 17 de diciembre de 2026, a las 21:58 (hora de Lima), se comprobó el arranque de los contenedores del commit `9e07ada`: `docker compose ps` mostró `documentation`, `support` y `experience` en estado `running (healthy)`. Esto confirma la construcción y disponibilidad local del portal y las APIs, sin sustituir las pruebas funcionales ni certificar la disponibilidad de GoREST.
+
+El análisis OWASP aún no cuenta con evidencia de ejecución. Los resultados y el reporte de carga se describen en [Pruebas de carga](performance-testing.md); la [matriz de pruebas](test-matrix.md) identifica las comprobaciones implementadas.
