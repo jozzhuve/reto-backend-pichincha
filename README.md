@@ -52,7 +52,7 @@ La colección [Postman](postman/Pichincha.postman_collection.json) permite proba
 
 ## Publicación del portal
 
-La documentación puede publicarse de forma independiente en Heroku utilizando el destino `heroku` de `website/Dockerfile`. El backend y H2 permanecen en Docker Compose local. Consulta las instrucciones de [Puesta en marcha](docs/deployment-guide.md#publicación-del-portal-en-heroku).
+La documentación puede publicarse de forma independiente desde el panel de Heroku mediante la integración con GitHub y el buildpack de Node.js. El backend y H2 permanecen en Docker Compose local. Consulta las instrucciones de [Puesta en marcha](docs/deployment-guide.md#publicación-del-portal-en-heroku).
 
 ## Verificación del backend
 

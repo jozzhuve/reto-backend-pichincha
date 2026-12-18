@@ -71,22 +71,14 @@ La configuración usa Docusaurus 3.10.2 y Node.js 22 dentro de la imagen. El bui
 
 La aplicación de Heroku contiene únicamente los archivos estáticos de Docusaurus. No requiere una base de datos ni las claves JWT. El sitio local mantiene el puerto 3000 y el acceso a Swagger; el portal remoto utiliza el puerto `PORT` asignado por la plataforma y omite el enlace a Swagger local.
 
-Requiere Docker, Heroku CLI y una aplicación de Heroku configurada con el stack `container`. Desde la raíz del repositorio, sustituye el nombre y la URL por los de tu aplicación:
+La publicación desde el panel no requiere Docker ni Heroku CLI en el equipo que realiza el despliegue. El manifiesto npm de la raíz compila únicamente `website/` con Node.js 22; el proceso `web` sirve el sitio ya construido mediante Docusaurus.
 
-```bash
-APP="nombre-de-tu-app"
-SITE_URL="https://url-publica-de-tu-app.herokuapp.com"
-heroku container:login
-heroku stack:set container -a "$APP"
+1. Crea una aplicación Cedar en Heroku.
+2. En Settings, selecciona el buildpack oficial `heroku/nodejs` y define la variable `DOCUSAURUS_URL` con la URL HTTPS asignada a la aplicación.
+3. En Deploy, selecciona GitHub, conecta el repositorio `jozzhuve/reto-backend-pichincha` y escoge la rama `feature/reto-tecnico`.
+4. En Manual deploy, selecciona Deploy Branch y espera a que concluya el build. Abre el portal con Open app.
 
-docker build --platform linux/amd64 --target heroku \
-  --build-arg DOCUSAURUS_URL="$SITE_URL" \
-  -f website/Dockerfile -t "registry.heroku.com/$APP/web" . &&
-docker push "registry.heroku.com/$APP/web" &&
-heroku container:release web -a "$APP"
-```
-
-Comprueba el resultado con `heroku open -a "$APP"` y `curl -fsS "$SITE_URL/healthz"`. Heroku admite imágenes Linux de arquitectura amd64 para Container Registry. La asignación de un dyno está sujeta al plan de alojamiento contratado. Las APIs y la certificación de Maven continúan ejecutándose localmente; publicar el portal no declara desplegado ni certificado el backend en Heroku.
+Elige el plan de alojamiento en el panel. El portal no incluye el backend; la API de Experiencia y la base de datos permanecen en el entorno local certificado. La imagen de Docker también conserva un destino `heroku` para la publicación mediante Container Registry cuando se prefiera ese mecanismo.
 
 ## Certificación
 

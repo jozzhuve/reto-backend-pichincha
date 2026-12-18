@@ -1,0 +1,12 @@
+{
+  "name": "pichincha-documentacion-heroku",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "heroku-postbuild": "npm --prefix website install && npm --prefix website run build",
+    "start": "cd website && exec ./node_modules/.bin/docusaurus serve --host 0.0.0.0 --port \"${PORT:-8080}\" --no-open"
+  }
+}
