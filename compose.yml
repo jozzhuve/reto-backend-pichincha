@@ -10,7 +10,8 @@ services:
     environment:
       APP_BIND_ADDRESS: "0.0.0.0"
       APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:-}"
-      APP_DB_URL: "r2dbc:h2:file:///data/pichincha-db"
+      # R2DBC elimina la primera barra de la ruta; la base debe quedar en el volumen /data.
+      APP_DB_URL: "r2dbc:h2:file:////data/pichincha-db"
       APP_DB_USERNAME: "sa"
     volumes:
       - exchange-data:/data
