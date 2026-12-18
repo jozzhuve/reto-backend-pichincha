@@ -17,7 +17,8 @@
         <dependency-check-maven.version>12.2.2</dependency-check-maven.version>
         <jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
         <karate.version>1.5.2</karate.version>
-        <gatling.version>3.14.3</gatling.version>
+        <!-- Mantiene la compatibilidad con Netty 4.1 de Spring Boot 3.5 durante las pruebas de carga. -->
+        <gatling.version>3.13.5</gatling.version>
         <gatling-maven-plugin.version>4.21.0</gatling-maven-plugin.version>
     </properties>
     <profiles>
