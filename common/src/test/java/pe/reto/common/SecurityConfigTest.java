@@ -19,6 +19,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Verifica la cadena de seguridad reactiva real, las declaraciones JWT obligatorias y el aislamiento de audiencias. */
 @SpringBootTest(classes = SecurityConfigTest.Fixture.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
+@DirtiesContext
 class SecurityConfigTest {
     private static final String KEY = key();
     private static final String ISSUER = "test-issuer";
@@ -48,13 +50,13 @@ class SecurityConfigTest {
     @Test
     void protectsRoutes() {
         JwtTokens tokens = new JwtTokens(KEY, ISSUER);
-        client.get().uri(PATH).exchange().expectStatus().isUnauthorized();
+        client.get().uri(PATH).exchange().expectStatus().isUnauthorized().expectBody(Void.class);
         client.get().uri(PATH).headers(headers -> headers.setBearerAuth(tokens.issue("actor", "support", Duration.ofMinutes(1))))
-                .exchange().expectStatus().isUnauthorized();
+                .exchange().expectStatus().isUnauthorized().expectBody(Void.class);
         client.get().uri(PATH).headers(headers -> headers.setBearerAuth(expiredToken()))
-                .exchange().expectStatus().isUnauthorized();
+                .exchange().expectStatus().isUnauthorized().expectBody(Void.class);
         client.get().uri(PATH).headers(headers -> headers.setBearerAuth(tokens.issue("actor", "experience", Duration.ofMinutes(1))))
-                .exchange().expectStatus().isOk();
+                .exchange().expectStatus().isOk().expectBody(Void.class);
     }
 
     /** Firma un token vencido cuya emisión es anterior a su expiración. */

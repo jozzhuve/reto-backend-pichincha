@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 /** Prueba el adaptador HTTP de Experiencia y la seguridad JWT reales con puertos de salida controlados. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.name=experience")
 @AutoConfigureWebTestClient
+@DirtiesContext
 class ExperienceApiTest {
     private static final String ACTOR = "test-actor";
     private static final String PASSWORD = UUID.randomUUID().toString();
@@ -47,14 +49,14 @@ class ExperienceApiTest {
     void exposesOnlyMinimalHealth() {
         client.get().uri("/actuator/health").exchange().expectStatus().isOk()
                 .expectBody().jsonPath("$.status").isEqualTo("UP").jsonPath("$.components").doesNotExist();
-        client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized().expectBody(Void.class);
     }
 
     /** Suministra credenciales efímeras de prueba sin requerir configuración de producción. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.jwt.secret", () -> EXPERIENCE_KEY);
-        registry.add("app.support.secret", ExperienceApiTest::key);
+        registry.add("app.support.secret", () -> SUPPORT_KEY);
         registry.add("app.login.username", () -> ACTOR);
         registry.add("app.login.password", () -> PASSWORD);
     }
@@ -75,14 +77,16 @@ class ExperienceApiTest {
         when(gateway.conversion(id, ACTOR)).thenReturn(Mono.just(conversion));
         client.post().uri(RATES).headers(headers -> headers.setBearerAuth(token))
                 .bodyValue(Map.of("sourceCurrency", "USD", "targetCurrency", "PEN", "rate", 3.75))
-                .exchange().expectStatus().isCreated();
-        client.get().uri(RATES + "/USD/PEN").headers(headers -> headers.setBearerAuth(token)).exchange().expectStatus().isOk();
+                .exchange().expectStatus().isCreated().expectBody(Void.class);
+        client.get().uri(RATES + "/USD/PEN").headers(headers -> headers.setBearerAuth(token)).exchange().expectStatus().isOk()
+                .expectBody(Void.class);
         client.put().uri(RATES + "/USD/PEN").headers(headers -> headers.setBearerAuth(token))
-                .bodyValue(Map.of("rate", 3.75)).exchange().expectStatus().isOk();
+                .bodyValue(Map.of("rate", 3.75)).exchange().expectStatus().isOk().expectBody(Void.class);
         client.post().uri(CONVERSIONS).headers(headers -> headers.setBearerAuth(token))
                 .bodyValue(Map.of("userId", 1, "amount", 10, "sourceCurrency", "USD", "targetCurrency", "PEN"))
                 .exchange().expectStatus().isCreated().expectBody().jsonPath("$.requestedBy").isEqualTo(ACTOR);
-        client.get().uri(CONVERSIONS + "/" + id).headers(headers -> headers.setBearerAuth(token)).exchange().expectStatus().isOk();
+        client.get().uri(CONVERSIONS + "/" + id).headers(headers -> headers.setBearerAuth(token)).exchange().expectStatus().isOk()
+                .expectBody(Void.class);
         client.post().uri(CONVERSIONS).headers(headers -> headers.setBearerAuth(token))
                 .bodyValue(Map.of("userId", 1, "amount", -1, "sourceCurrency", "USD", "targetCurrency", "PEN"))
                 .exchange().expectStatus().isBadRequest().expectBody().jsonPath("$.code").isEqualTo("INVALID_REQUEST");
@@ -91,9 +95,9 @@ class ExperienceApiTest {
     /** Rechaza solicitudes anónimas, tokens inválidos y credenciales incorrectas. */
     @Test
     void rejectsUnauthorizedRequests() {
-        client.get().uri(RATES + "/USD/PEN").exchange().expectStatus().isUnauthorized();
+        client.get().uri(RATES + "/USD/PEN").exchange().expectStatus().isUnauthorized().expectBody(Void.class);
         client.get().uri(RATES + "/USD/PEN").headers(headers -> headers.setBearerAuth("invalid"))
-                .exchange().expectStatus().isUnauthorized();
+                .exchange().expectStatus().isUnauthorized().expectBody(Void.class);
         client.post().uri("/auth/token").bodyValue(Map.of("username", ACTOR, "password", UUID.randomUUID().toString()))
                 .exchange().expectStatus().isUnauthorized().expectBody().jsonPath("$.code").isEqualTo("INVALID_CREDENTIALS");
     }

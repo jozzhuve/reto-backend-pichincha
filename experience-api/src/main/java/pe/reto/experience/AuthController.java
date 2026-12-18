@@ -21,7 +21,7 @@ import reactor.core.scheduler.Schedulers;
 /** Endpoint de autenticación de demostración; en producción se utilizaría un proveedor de identidad externo. */
 @RestController
 @RequestMapping("/auth")
-public class AuthController {
+public final class AuthController {
     private static final int MIN_PASSWORD_LENGTH = 12;
     private static final int MAX_PASSWORD_BYTES = 72;
     private static final int MAX_USERNAME_LENGTH = 200;
@@ -35,7 +35,7 @@ public class AuthController {
     public AuthController(@Value("${app.jwt.secret}") String key, @Value("${app.jwt.issuer}") String issuer,
                           @Value("${app.login.username}") String username, @Value("${app.login.password}") String password) {
         if (username.isBlank() || username.length() > MAX_USERNAME_LENGTH || !validPasswordLength(password)) {
-            throw new IllegalArgumentException("Configure a valid demo account and a password of 12 to 72 bytes.");
+            throw new IllegalArgumentException("Configura una cuenta de demostración válida y una contraseña de 12 a 72 bytes.");
         }
         this.tokens = new JwtTokens(key, issuer);
         this.username = username;
