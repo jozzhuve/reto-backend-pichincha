@@ -1,4 +1,4 @@
-/** Configures deterministic local API tests; credentials are generated in memory by the runner. */
+/** Configura pruebas locales deterministas de las APIs; el ejecutor genera las credenciales en memoria. */
 function fn() {
   karate.configure('connectTimeout', 5000);
   karate.configure('readTimeout', 10000);

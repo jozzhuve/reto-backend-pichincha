@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
-    <!-- Same test exclusion as PUKLLAY; no product-specific production exclusions. -->
+    <!-- Misma exclusión de pruebas que PUKLLAY; sin exclusiones adicionales para código de producción. -->
     <Match><Class name="~.*Test"/></Match>
 </FindBugsFilter>

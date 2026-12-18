@@ -22,7 +22,7 @@ import pe.reto.common.Contracts.RateView;
 import pe.reto.common.JwtTokens;
 import reactor.core.publisher.Mono;
 
-/** Reactive authenticated adapter for support; uses a key separate from public tokens. */
+/** Adaptador reactivo autenticado de Soporte; utiliza una clave distinta de la de los tokens públicos. */
 @Component
 public class SupportClient implements ExchangeGateway {
     private static final String RATES = "/internal/v1/exchange-rates";
@@ -33,7 +33,7 @@ public class SupportClient implements ExchangeGateway {
     private final JwtTokens tokens;
     private final Duration timeout;
 
-    /** Configures the remote client and service-to-service token issuer. */
+    /** Configura el cliente remoto y el emisor de tokens entre servicios. */
     public SupportClient(WebClient.Builder builder, @Value("${app.support.url}") String url,
                          @Value("${app.support.secret}") String secret, @Value("${app.jwt.issuer}") String issuer,
                          @Value("${app.dependency-timeout}") Duration timeout) {
@@ -42,37 +42,37 @@ public class SupportClient implements ExchangeGateway {
         this.timeout = timeout;
     }
 
-    /** Registers a rate in the support service. */
+    /** Registra un tipo de cambio en Soporte. */
     @Override
     public Mono<RateView> createRate(RateRequest request, String actor) {
         return call(HttpMethod.POST, RATES, request, RateView.class, actor);
     }
 
-    /** Retrieves an existing rate. */
+    /** Consulta un tipo de cambio existente. */
     @Override
     public Mono<RateView> getRate(String source, String target, String actor) {
         return call(HttpMethod.GET, RATE, null, RateView.class, actor, source, target);
     }
 
-    /** Replaces an existing rate. */
+    /** Reemplaza un tipo de cambio existente. */
     @Override
     public Mono<RateView> updateRate(String source, String target, RateValue request, String actor) {
         return call(HttpMethod.PUT, RATE, request, RateView.class, actor, source, target);
     }
 
-    /** Creates a conversion, without automatically retrying writes. */
+    /** Crea una conversión sin reintentar automáticamente las escrituras. */
     @Override
     public Mono<ConversionView> convert(ConversionCommand command, String actor) {
         return call(HttpMethod.POST, CONVERSIONS, command, ConversionView.class, actor);
     }
 
-    /** Retrieves a conversion owned by the current actor. */
+    /** Consulta una conversión perteneciente al solicitante actual. */
     @Override
     public Mono<ConversionView> conversion(UUID id, String actor) {
         return call(HttpMethod.GET, CONVERSIONS + "/{id}", null, ConversionView.class, actor, id);
     }
 
-    /** Performs an authenticated call with bounded latency and stable dependency errors. */
+    /** Realiza una llamada autenticada con latencia limitada y errores de dependencia estables. */
     private <T> Mono<T> call(HttpMethod method, String path, Object body, Class<T> type, String actor, Object... variables) {
         return Mono.defer(() -> {
             WebClient.RequestBodySpec spec = client.method(method).uri(path, variables)
@@ -87,7 +87,7 @@ public class SupportClient implements ExchangeGateway {
                 .onErrorMap(DecodingException.class, error -> invalidResponse());
     }
 
-    /** Preserves expected business error contracts and maps unexpected dependency failures. */
+    /** Conserva los errores de negocio esperados y traduce fallas inesperadas de la dependencia. */
     private <T> Mono<T> read(ClientResponse response, Class<T> type) {
         if (response.statusCode().is2xxSuccessful()) {
             return response.bodyToMono(type);
@@ -101,18 +101,18 @@ public class SupportClient implements ExchangeGateway {
         return response.releaseBody().then(Mono.error(unavailable()));
     }
 
-    /** Limits forwarded error statuses to the published support contract. */
+    /** Limita los estados de error reenviados a los publicados en el contrato de Soporte. */
     private boolean isBusinessStatus(ClientResponse response) {
         return response.statusCode().equals(HttpStatus.BAD_REQUEST) || response.statusCode().equals(HttpStatus.NOT_FOUND)
                 || response.statusCode().equals(HttpStatus.CONFLICT);
     }
 
-    /** Creates a safe error for connectivity or unexpected remote failures. */
+    /** Crea un error seguro por conectividad o fallas remotas inesperadas. */
     private ApiException unavailable() {
         return new ApiException(HttpStatus.BAD_GATEWAY, "SUPPORT_ERROR", "No se pudo completar la operación en soporte.");
     }
 
-    /** Creates a safe error for an empty or undecodable response. */
+    /** Crea un error seguro ante una respuesta vacía o ilegible. */
     private ApiException invalidResponse() {
         return new ApiException(HttpStatus.BAD_GATEWAY, "SUPPORT_INVALID_RESPONSE", "Soporte devolvió una respuesta inválida.");
     }

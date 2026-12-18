@@ -15,14 +15,14 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/** Issues short-lived HS256 tokens and builds verification material from external configuration. */
+/** Emite tokens HS256 de corta duración y genera el material de verificación desde la configuración externa. */
 public final class JwtTokens {
     private static final int MIN_KEY_BYTES = 32;
     private final SecretKey key;
     private final String issuer;
     private final JwtEncoder encoder;
 
-    /** Constructs a token issuer from a base64-encoded random secret. */
+    /** Construye un emisor de tokens a partir de una clave aleatoria codificada en Base64. */
     public JwtTokens(String encoded, String issuer) {
         byte[] bytes = Base64.getDecoder().decode(encoded);
         if (bytes.length < MIN_KEY_BYTES) {
@@ -33,17 +33,17 @@ public final class JwtTokens {
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
 
-    /** Returns a defensive copy of the verification key. */
+    /** Devuelve una copia defensiva de la clave de verificación. */
     public SecretKey key() {
         return new SecretKeySpec(key.getEncoded(), key.getAlgorithm());
     }
 
-    /** Returns the expected token issuer. */
+    /** Devuelve el emisor esperado del token. */
     public String issuer() {
         return issuer;
     }
 
-    /** Signs a token bound to a single audience and its matching scope. */
+    /** Firma un token asociado a una única audiencia y al ámbito correspondiente. */
     public String issue(String subject, String audience, Duration ttl) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder().issuer(issuer).subject(subject).audience(List.of(audience))

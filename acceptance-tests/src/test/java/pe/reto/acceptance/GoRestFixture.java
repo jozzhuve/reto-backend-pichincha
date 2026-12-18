@@ -7,20 +7,20 @@ import reactor.netty.http.server.HttpServer;
 import reactor.netty.http.server.HttpServerRequest;
 import reactor.netty.http.server.HttpServerResponse;
 
-/** Deterministic HTTP test double for the external GoREST provider only. */
+/** Simulador HTTP determinista exclusivo del proveedor externo GoREST. */
 final class GoRestFixture {
-    /** Prevents instantiation of this utility class. */
+    /** Impide instanciar esta clase de utilidad. */
     private GoRestFixture() {
-        // Utility class.
+        // Clase de utilidad.
     }
 
-    /** Starts the local provider on an ephemeral loopback port. */
+    /** Inicia el proveedor local en un puerto de loopback asignado dinámicamente. */
     static DisposableServer start() {
         return HttpServer.create().host("127.0.0.1").port(0)
                 .route(routes -> routes.get("/public/v2/users/{id}", GoRestFixture::reply)).bindNow();
     }
 
-    /** Simulates success, absence, provider failure, timeout and invalid response contracts. */
+    /** Simula éxito, ausencia, falla del proveedor, tiempo de espera y respuestas inválidas. */
     private static Mono<Void> reply(HttpServerRequest request, HttpServerResponse response) {
         return switch (request.param("id")) {
             case "1" -> json(response, 200, "{\"id\":1,\"name\":\"Usuario de prueba\",\"status\":\"active\"}");
@@ -34,7 +34,7 @@ final class GoRestFixture {
         };
     }
 
-    /** Writes a JSON test response without blocking the Netty event loop. */
+    /** Escribe una respuesta JSON de prueba sin bloquear el bucle de eventos de Netty. */
     private static Mono<Void> json(HttpServerResponse response, int status, String payload) {
         return response.status(status).header("Content-Type", "application/json").sendString(Mono.just(payload)).then();
     }

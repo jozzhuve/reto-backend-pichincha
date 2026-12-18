@@ -25,7 +25,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Verifies the real reactive security chain, required JWT claims and audience isolation. */
+/** Verifica la cadena de seguridad reactiva real, las declaraciones JWT obligatorias y el aislamiento de audiencias. */
 @SpringBootTest(classes = SecurityConfigTest.Fixture.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
 class SecurityConfigTest {
@@ -36,7 +36,7 @@ class SecurityConfigTest {
     @Autowired
     private WebTestClient client;
 
-    /** Injects stable ephemeral credentials for this test context. */
+    /** Inyecta credenciales efímeras estables para este contexto de prueba. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.jwt.secret", () -> KEY);
@@ -44,7 +44,7 @@ class SecurityConfigTest {
         registry.add("app.jwt.audience", () -> "experience");
     }
 
-    /** Requires a valid bearer token, correct service audience and valid expiration. */
+    /** Exige un token Bearer válido, la audiencia correcta y una expiración vigente. */
     @Test
     void protectsRoutes() {
         JwtTokens tokens = new JwtTokens(KEY, ISSUER);
@@ -57,7 +57,7 @@ class SecurityConfigTest {
                 .exchange().expectStatus().isOk();
     }
 
-    /** Signs an expired token whose issuance predates its expiration. */
+    /** Firma un token vencido cuya emisión es anterior a su expiración. */
     private String expiredToken() {
         Instant expired = Instant.now().minus(Duration.ofMinutes(5));
         JwtClaimsSet claims = JwtClaimsSet.builder().issuer(ISSUER).subject("actor").audience(List.of("experience"))
@@ -67,23 +67,23 @@ class SecurityConfigTest {
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
     }
 
-    /** Creates an unpredictable signing key for the test process. */
+    /** Crea una clave de firma impredecible para el proceso de pruebas. */
     private static String key() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         return Base64.getEncoder().encodeToString(bytes);
     }
 
-    /** Minimal Spring Boot configuration that imports only the security component under test. */
+    /** Configuración mínima de Spring Boot que importa solo el componente de seguridad evaluado. */
     @SpringBootConfiguration
     @EnableAutoConfiguration
     @Import({SecurityConfig.class, Probe.class})
     static class Fixture { }
 
-    /** Protected probe endpoint used to exercise the actual filter chain. */
+    /** Ruta protegida de prueba para ejercitar la cadena de filtros real. */
     @RestController
     static class Probe {
-        /** Returns a constant only after authentication succeeds. */
+        /** Devuelve un valor fijo únicamente tras una autenticación exitosa. */
         @GetMapping(PATH)
         String secured() {
             return "ok";

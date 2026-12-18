@@ -16,13 +16,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Tests that external user identity is verified before persistence is requested. */
+/** Prueba que la identidad externa se verifique antes de solicitar la persistencia. */
 class ConversionServiceTest {
     private final UserDirectory users = mock(UserDirectory.class);
     private final ExchangeGateway support = mock(ExchangeGateway.class);
     private final ConversionService service = new ConversionService(users, support);
 
-    /** Forwards verified identity and authenticated actor to the gateway. */
+    /** Envía la identidad verificada y el solicitante autenticado al puerto remoto. */
     @Test
     void forwardsVerifiedIdentity() {
         when(users.findUser(1L)).thenReturn(Mono.just(new User(1L, "Verified User")));
@@ -32,7 +32,7 @@ class ConversionServiceTest {
         verify(support).convert(new ConversionCommand(1L, "Verified User", BigDecimal.TEN, "USD", "PEN"), "actor");
     }
 
-    /** Stops before remote calls when the currency pair is invalid. */
+    /** Detiene el flujo antes de las llamadas remotas si el par de monedas es inválido. */
     @Test
     void rejectsInvalidPair() {
         StepVerifier.create(service.convert(new ConversionRequest(1L, BigDecimal.ONE, "USD", "USD"), "actor"))
@@ -40,7 +40,7 @@ class ConversionServiceTest {
         verifyNoInteractions(users, support);
     }
 
-    /** Stops before persistence when external identity is absent. */
+    /** Detiene el flujo antes de persistir si no existe la identidad externa. */
     @Test
     void rejectsMissingUser() {
         when(users.findUser(1L)).thenReturn(Mono.error(ApiException.missing("USER_NOT_FOUND", "No existe")));

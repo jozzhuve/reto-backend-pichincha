@@ -21,46 +21,46 @@ import pe.reto.common.Contracts.RateValue;
 import pe.reto.common.Contracts.RateView;
 import reactor.core.publisher.Mono;
 
-/** Internal inbound REST adapter accessible only with a support-audience JWT. */
+/** Adaptador REST interno accesible únicamente con un JWT cuya audiencia sea Soporte. */
 @RestController
 @RequestMapping("/internal/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class ExchangeController {
     private final ExchangeService service;
 
-    /** Injects the support use cases. */
+    /** Inyecta los casos de uso de Soporte. */
     public ExchangeController(ExchangeService service) {
         this.service = service;
     }
 
-    /** Registers a new exchange rate with its authenticated actor. */
+    /** Registra un tipo de cambio con su solicitante autenticado. */
     @PostMapping("/exchange-rates")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<RateView> create(@Valid @RequestBody RateRequest request, @AuthenticationPrincipal Jwt jwt) {
         return service.createRate(request, jwt.getSubject());
     }
 
-    /** Gets a rate without modifying it. */
+    /** Consulta un tipo de cambio sin modificarlo. */
     @GetMapping("/exchange-rates/{source}/{target}")
     public Mono<RateView> get(@PathVariable String source, @PathVariable String target) {
         return service.getRate(source, target);
     }
 
-    /** Replaces an existing rate with its audit. */
+    /** Reemplaza un tipo de cambio existente y registra la auditoría. */
     @PutMapping("/exchange-rates/{source}/{target}")
     public Mono<RateView> update(@PathVariable String source, @PathVariable String target,
                                  @Valid @RequestBody RateValue request, @AuthenticationPrincipal Jwt jwt) {
         return service.updateRate(source, target, request, jwt.getSubject());
     }
 
-    /** Calculates and stores a conversion and its functional audit. */
+    /** Calcula y registra una conversión junto con su auditoría funcional. */
     @PostMapping("/conversions")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<ConversionView> convert(@Valid @RequestBody ConversionCommand command, @AuthenticationPrincipal Jwt jwt) {
         return service.convert(command, jwt.getSubject());
     }
 
-    /** Gets immutable conversion history for the authenticated actor. */
+    /** Consulta el histórico inmutable de conversiones del solicitante autenticado. */
     @GetMapping("/conversions/{id}")
     public Mono<ConversionView> conversion(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
         return service.getConversion(id, jwt.getSubject());

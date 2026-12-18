@@ -20,14 +20,14 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 
-/** Enforces stateless bearer authentication and audience/scope isolation. */
+/** Aplica autenticación sin estado mediante tokens Bearer y aísla audiencias y ámbitos. */
 @Configuration
 @EnableWebFluxSecurity
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class SecurityConfig {
     private static final String EXPERIENCE_AUDIENCE = "experience";
     private static final int MAX_SUBJECT_LENGTH = 200;
-    /** Builds the inbound decoder using a service-specific key and issuer. */
+    /** Construye el decodificador de entrada con la clave y el emisor propios de cada servicio. */
     @Bean
     public ReactiveJwtDecoder jwtDecoder(@Value("${app.jwt.secret}") String encoded,
                                           @Value("${app.jwt.issuer}") String issuer,
@@ -42,19 +42,19 @@ public class SecurityConfig {
         return decoder;
     }
 
-    /** Validates required claims in addition to issuer and timestamps. */
+    /** Valida las declaraciones obligatorias, además del emisor y las marcas de tiempo. */
     private boolean validClaims(Jwt jwt, String audience) {
         return jwt.getAudience() != null && jwt.getAudience().size() == 1
                 && jwt.getAudience().contains(audience) && validSubject(jwt);
     }
 
-    /** Requires an expiration and a nonempty, bounded actor identity. */
+    /** Exige una fecha de expiración y una identidad del solicitante no vacía y de longitud limitada. */
     private boolean validSubject(Jwt jwt) {
         return jwt.getExpiresAt() != null && jwt.getSubject() != null
                 && !jwt.getSubject().isBlank() && jwt.getSubject().length() <= MAX_SUBJECT_LENGTH;
     }
 
-    /** Allows only documented public routes; bearer credentials are never stored in cookies. */
+    /** Permite solo las rutas públicas documentadas; las credenciales Bearer no se almacenan en cookies. */
     @Bean
     public SecurityWebFilterChain security(ServerHttpSecurity http, @Value("${app.jwt.audience}") String audience) {
         return http.csrf(ServerHttpSecurity.CsrfSpec::disable)

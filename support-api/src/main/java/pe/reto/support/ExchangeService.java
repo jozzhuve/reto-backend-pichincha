@@ -15,23 +15,23 @@ import pe.reto.common.Contracts.RateView;
 import pe.reto.common.Money;
 import reactor.core.publisher.Mono;
 
-/** Application use cases depend on the persistence port rather than a database implementation. */
+/** Los casos de uso dependen del puerto de persistencia, no de una implementación de base de datos. */
 @Service
 public class ExchangeService {
     private final ExchangePort repository;
 
-    /** Constructs the use cases using an injected persistence port. */
+    /** Construye los casos de uso con el puerto de persistencia inyectado. */
     public ExchangeService(ExchangePort repository) {
         this.repository = repository;
     }
 
-    /** Returns the configured rate or a functional 404. */
+    /** Devuelve la tasa configurada o un error funcional HTTP 404. */
     public Mono<RateView> getRate(String source, String target) {
         return validatePair(source, target).then(Mono.defer(() -> repository.findRate(source, target)))
                 .switchIfEmpty(Mono.error(missingRate()));
     }
 
-    /** Creates a new pair, reporting a functional conflict for duplicates. */
+    /** Crea un par de monedas e informa un conflicto funcional si ya existe. */
     public Mono<RateView> createRate(RateRequest request, String actor) {
         return validatePair(request.sourceCurrency(), request.targetCurrency()).then(Mono.defer(() -> {
             var rate = new RateView(request.sourceCurrency(), request.targetCurrency(), request.rate(), actor, now());
@@ -40,27 +40,27 @@ public class ExchangeService {
         }));
     }
 
-    /** Updates the rate and the last modification audit. */
+    /** Actualiza el tipo de cambio y la auditoría de su última modificación. */
     public Mono<RateView> updateRate(String source, String target, RateValue value, String actor) {
         return validatePair(source, target).then(Mono.defer(() ->
                 repository.updateRate(new RateView(source, target, value.rate(), actor, now()))))
                 .switchIfEmpty(Mono.error(missingRate()));
     }
 
-    /** Persists the result using a single rate snapshot even when rates change concurrently. */
+    /** Persiste el resultado usando una única tasa, incluso si se modifica de forma concurrente. */
     public Mono<ConversionView> convert(ConversionCommand command, String actor) {
         return getRate(command.sourceCurrency(), command.targetCurrency())
                 .flatMap(rate -> Mono.fromCallable(() -> ConversionResult.create(command, rate, actor)))
                 .flatMap(repository::insertConversion);
     }
 
-    /** Returns the historical operation for the current actor only. */
+    /** Devuelve la operación histórica únicamente al solicitante actual. */
     public Mono<ConversionView> getConversion(UUID id, String actor) {
         return repository.findConversion(id, actor)
                 .switchIfEmpty(Mono.error(ApiException.missing("CONVERSION_NOT_FOUND", "La conversión no existe.")));
     }
 
-    /** Transfers a checked domain failure to the reactive error channel without wrapping it. */
+    /** Transfiere un error comprobado del dominio al canal de errores reactivo sin envolverlo. */
     private Mono<Void> validatePair(String source, String target) {
         return Mono.fromCallable(() -> {
             Money.validatePair(source, target);
@@ -68,12 +68,12 @@ public class ExchangeService {
         }).then();
     }
 
-    /** Creates the standardized missing-rate exception. */
+    /** Crea la excepción estándar para un tipo de cambio inexistente. */
     private ApiException missingRate() {
         return ApiException.missing("RATE_NOT_FOUND", "No existe un tipo de cambio para las monedas solicitadas.");
     }
 
-    /** Returns a UTC timestamp for the functional audit. */
+    /** Devuelve una marca de tiempo UTC para la auditoría funcional. */
     private OffsetDateTime now() {
         return OffsetDateTime.now(ZoneOffset.UTC);
     }

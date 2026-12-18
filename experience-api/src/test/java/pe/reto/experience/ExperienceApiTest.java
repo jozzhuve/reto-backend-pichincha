@@ -21,7 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-/** Tests the actual experience HTTP adapter and JWT security with controlled outbound ports. */
+/** Prueba el adaptador HTTP de Experiencia y la seguridad JWT reales con puertos de salida controlados. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.name=experience")
 @AutoConfigureWebTestClient
 class ExperienceApiTest {
@@ -42,7 +42,7 @@ class ExperienceApiTest {
     @MockitoBean
     private ExchangeGateway gateway;
 
-    /** Reports service health without disclosing component or configuration details. */
+    /** Comprueba el estado del servicio sin revelar detalles de componentes ni de configuración. */
     @Test
     void exposesOnlyMinimalHealth() {
         client.get().uri("/actuator/health").exchange().expectStatus().isOk()
@@ -50,7 +50,7 @@ class ExperienceApiTest {
         client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
     }
 
-    /** Supplies ephemeral test-only credentials; no production configuration is required. */
+    /** Suministra credenciales efímeras de prueba sin requerir configuración de producción. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("app.jwt.secret", () -> EXPERIENCE_KEY);
@@ -59,7 +59,7 @@ class ExperienceApiTest {
         registry.add("app.login.password", () -> PASSWORD);
     }
 
-    /** Verifies authentication, HTTP endpoints, actor propagation and input validation. */
+    /** Verifica la autenticación, las rutas HTTP, la propagación del solicitante y la validación de entradas. */
     @Test
     void usesAuthenticatedRoutes() {
         String token = login();
@@ -88,7 +88,7 @@ class ExperienceApiTest {
                 .exchange().expectStatus().isBadRequest().expectBody().jsonPath("$.code").isEqualTo("INVALID_REQUEST");
     }
 
-    /** Rejects anonymous, invalid-token and invalid-credential requests. */
+    /** Rechaza solicitudes anónimas, tokens inválidos y credenciales incorrectas. */
     @Test
     void rejectsUnauthorizedRequests() {
         client.get().uri(RATES + "/USD/PEN").exchange().expectStatus().isUnauthorized();
@@ -98,14 +98,14 @@ class ExperienceApiTest {
                 .exchange().expectStatus().isUnauthorized().expectBody().jsonPath("$.code").isEqualTo("INVALID_CREDENTIALS");
     }
 
-    /** Obtains a valid JWT using the real authentication endpoint. */
+    /** Obtiene un JWT válido mediante el endpoint de autenticación real. */
     private String login() {
         var response = client.post().uri("/auth/token").bodyValue(Map.of("username", ACTOR, "password", PASSWORD))
                 .exchange().expectStatus().isOk().expectBody(AuthController.Token.class).returnResult().getResponseBody();
         return response.accessToken();
     }
 
-    /** Generates a random secret for each test application. */
+    /** Genera una clave aleatoria para cada aplicación de pruebas. */
     private static String key() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);

@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Tests every remote operation, expected business errors and unexpected support failures. */
+/** Prueba las operaciones remotas, los errores de negocio esperados y las fallas inesperadas de Soporte. */
 class SupportClientTest {
     private static final String KEY = key();
     private static final String ACTOR = "actor";
@@ -26,7 +26,7 @@ class SupportClientTest {
             {"sourceCurrency":"USD","targetCurrency":"PEN","rate":3.75,"updatedBy":"actor","updatedAt":"2026-01-01T00:00:00Z"}
             """;
 
-    /** Exercises rate creation, update and query through the same authenticated client. */
+    /** Prueba la creación, actualización y consulta de tasas mediante el mismo cliente autenticado. */
     @Test
     void mapsRateResponses() {
         var client = client(HttpStatus.OK, RATE);
@@ -38,7 +38,7 @@ class SupportClientTest {
                 .expectNextCount(1).verifyComplete();
     }
 
-    /** Exercises both conversion endpoints with a valid serialized historical response. */
+    /** Prueba ambas rutas de conversión con una respuesta histórica serializada válida. */
     @Test
     void mapsConversionResponses() {
         String body = """
@@ -52,7 +52,7 @@ class SupportClientTest {
         StepVerifier.create(client.conversion(UUID.randomUUID(), ACTOR)).expectNextCount(1).verifyComplete();
     }
 
-    /** Preserves controlled business errors and sanitizes unexpected remote errors. */
+    /** Conserva los errores de negocio controlados y oculta detalles de fallas remotas inesperadas. */
     @Test
     void mapsErrors() {
         verifyError(client(HttpStatus.NOT_FOUND, "{\"code\":\"RATE_NOT_FOUND\",\"message\":\"Sin tasa\"}"), "RATE_NOT_FOUND");
@@ -62,14 +62,14 @@ class SupportClientTest {
         verifyError(client(HttpStatus.OK, "not-json"), "SUPPORT_INVALID_RESPONSE");
     }
 
-    /** Detects a stalled support call without retrying. */
+    /** Detecta una llamada a Soporte sin respuesta, sin reintentarla. */
     @Test
     void timesOut() {
         var builder = WebClient.builder().exchangeFunction(request -> Mono.never());
         verifyError(new SupportClient(builder, "http://localhost", KEY, "issuer", Duration.ofMillis(20)), "SUPPORT_TIMEOUT");
     }
 
-    /** Creates a client backed by an in-process exchange function. */
+    /** Crea un cliente respaldado por una función de intercambio dentro del mismo proceso. */
     private SupportClient client(HttpStatus status, String body) {
         var builder = WebClient.builder().exchangeFunction(request -> {
             assertThat(request.headers().getFirst("Authorization")).startsWith("Bearer ");
@@ -78,7 +78,7 @@ class SupportClientTest {
         return new SupportClient(builder, "http://localhost", KEY, "issuer", Duration.ofSeconds(1));
     }
 
-    /** Verifies the stable failure code. */
+    /** Verifica el código de error estable. */
     private void verifyError(SupportClient client, String code) {
         StepVerifier.create(client.getRate("USD", "PEN", ACTOR)).expectErrorSatisfies(error -> {
             assertThat(error).isInstanceOf(ApiException.class);
@@ -86,7 +86,7 @@ class SupportClientTest {
         }).verify();
     }
 
-    /** Creates a random test-only signing key. */
+    /** Crea una clave de firma aleatoria exclusiva de las pruebas. */
     private static String key() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);

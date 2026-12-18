@@ -11,18 +11,18 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Tests provider statuses, data integrity, decoding and timeout without internet access. */
+/** Prueba los estados del proveedor, la integridad, la decodificación y el tiempo de espera sin Internet. */
 class GoRestClientTest {
     private static final String JSON = "Content-Type";
 
-    /** Accepts a valid external identity. */
+    /** Acepta una identidad externa válida. */
     @Test
     void acceptsUser() {
         StepVerifier.create(client(HttpStatus.OK, "{\"id\":1,\"name\":\"Verified\"}").findUser(1L))
                 .assertNext(user -> assertThat(user.name()).isEqualTo("Verified")).verifyComplete();
     }
 
-    /** Maps missing, invalid and unavailable provider responses. */
+    /** Traduce respuestas de ausencia, datos inválidos e indisponibilidad del proveedor. */
     @Test
     void rejectsProviderFailures() {
         verifyError(client(HttpStatus.NOT_FOUND, "{}"), "USER_NOT_FOUND");
@@ -33,21 +33,21 @@ class GoRestClientTest {
         verifyError(client(HttpStatus.OK, ""), "GOREST_INVALID_RESPONSE");
     }
 
-    /** Maps a stalled dependency to a gateway timeout. */
+    /** Traduce una dependencia sin respuesta a un tiempo de espera agotado del gateway. */
     @Test
     void timesOut() {
         WebClient.Builder builder = WebClient.builder().exchangeFunction(request -> Mono.never());
         verifyError(new GoRestClient(builder, "http://localhost", Duration.ofMillis(20)), "GOREST_TIMEOUT");
     }
 
-    /** Builds a deterministic client response without making an actual network request. */
+    /** Construye una respuesta determinista sin realizar una llamada de red real. */
     private GoRestClient client(HttpStatus status, String body) {
         WebClient.Builder builder = WebClient.builder().exchangeFunction(request -> Mono.just(
                 ClientResponse.create(status).header(JSON, MediaType.APPLICATION_JSON_VALUE).body(body).build()));
         return new GoRestClient(builder, "http://localhost", Duration.ofSeconds(1));
     }
 
-    /** Asserts the public failure code. */
+    /** Comprueba el código de error público. */
     private void verifyError(GoRestClient client, String code) {
         StepVerifier.create(client.findUser(1L)).expectErrorSatisfies(error -> {
             assertThat(error).isInstanceOf(ApiException.class);

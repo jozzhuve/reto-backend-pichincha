@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Tests pure conversion and all monetary validation paths. */
+/** Prueba el cálculo de conversión y las validaciones monetarias. */
 class MoneyTest {
-    /** Converts using target-specific precision and half-up rounding. */
+    /** Convierte aplicando la precisión del destino y redondeo a la mitad hacia arriba. */
     @Test
     void convertsAndRounds() throws ConversionValidationException {
         assertThat(Money.convert(new BigDecimal("10.01"), new BigDecimal("3.755"), "USD", "PEN"))
@@ -17,7 +17,7 @@ class MoneyTest {
         assertThat(Money.digits("KWD")).isEqualTo(3);
     }
 
-    /** Rejects equal, unknown and nonmonetary codes. */
+    /** Rechaza monedas iguales y códigos desconocidos o no monetarios. */
     @Test
     void rejectsCurrencies() {
         assertThatThrownBy(() -> Money.validatePair("USD", "USD"))
@@ -28,7 +28,7 @@ class MoneyTest {
         assertThatThrownBy(() -> Money.digits("XXX")).isInstanceOf(ConversionValidationException.class);
     }
 
-    /** Rejects zero, negative, excessive fractional amounts and invalid rates. */
+    /** Rechaza importes cero, negativos, con exceso de decimales y tasas inválidas. */
     @Test
     void rejectsAmountsAndRates() {
         assertThatThrownBy(() -> Money.convert(BigDecimal.ZERO, BigDecimal.ONE, "USD", "PEN"))

@@ -5,11 +5,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Verifies the stable public errors and concealment of unexpected messages. */
+/** Verifica los errores públicos y que no se revelen mensajes internos inesperados. */
 class ApiErrorHandlerTest {
     private final ApiErrorHandler handler = new ApiErrorHandler();
 
-    /** Maps expected errors to the advertised status and code. */
+    /** Comprueba el estado y el código publicados para los errores esperados. */
     @Test
     void mapsErrors() {
         var missing = handler.business(ApiException.missing("RATE_NOT_FOUND", "Sin tasa"));
@@ -23,7 +23,7 @@ class ApiErrorHandlerTest {
                 .isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
     }
 
-    /** Does not return internal exception details. */
+    /** Comprueba que no se devuelvan detalles internos de las excepciones. */
     @Test
     void hidesUnexpectedDetails() {
         var response = handler.unexpected(new IllegalStateException("internal detail"));

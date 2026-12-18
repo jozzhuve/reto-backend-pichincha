@@ -8,9 +8,9 @@ import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Exercises signature and service-specific claim validation. */
+/** Comprueba la firma y las declaraciones específicas de cada servicio. */
 class JwtTokensTest {
-    /** Issues a token accepted only by the expected audience and issuer. */
+    /** Emite un token que solo acepta la audiencia y el emisor esperados. */
     @Test
     void validatesClaims() {
         byte[] bytes = new byte[32];

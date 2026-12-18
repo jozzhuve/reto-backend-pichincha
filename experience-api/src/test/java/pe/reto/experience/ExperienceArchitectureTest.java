@@ -4,9 +4,9 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/** Prevents persistence or support implementation dependencies in the experience module. */
+/** Impide dependencias de persistencia o de la implementación de Soporte en el módulo de Experiencia. */
 class ExperienceArchitectureTest {
-    /** Validates service separation and port-based orchestration. */
+    /** Valida la separación de servicios y la coordinación mediante puertos. */
     @Test
     void enforcesBoundaries() {
         var classes = new ClassFileImporter().importPackages("pe.reto.experience");

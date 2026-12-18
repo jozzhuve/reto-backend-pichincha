@@ -8,9 +8,9 @@ import pe.reto.acceptance.LocalTestEnvironment;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-/** Executes functional Karate contracts against both actual APIs with real JWT and R2DBC. */
+/** Ejecuta los contratos funcionales de Karate contra ambas APIs reales con JWT y R2DBC. */
 class KarateApiTest {
-    /** Runs all feature scenarios and fails on any error or empty discovery. */
+    /** Ejecuta los escenarios y falla ante cualquier error o ausencia de pruebas. */
     @Test
     void passesAllScenarios() {
         try (LocalTestEnvironment environment = new LocalTestEnvironment()) {

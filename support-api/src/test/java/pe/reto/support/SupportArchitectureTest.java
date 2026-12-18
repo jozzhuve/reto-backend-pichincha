@@ -4,9 +4,9 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/** Enforces support service ownership and persistence-port separation. */
+/** Garantiza la propiedad de la base de datos por Soporte y la separación de los puertos de persistencia. */
 class SupportArchitectureTest {
-    /** Prevents application use cases from depending on persistence adapters or experience internals. */
+    /** Impide que los casos de uso dependan de adaptadores de persistencia o de componentes internos de Experiencia. */
     @Test
     void enforcesBoundaries() {
         var classes = new ClassFileImporter().importPackages("pe.reto.support");

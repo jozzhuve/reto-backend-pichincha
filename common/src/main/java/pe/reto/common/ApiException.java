@@ -2,30 +2,30 @@ package pe.reto.common;
 
 import org.springframework.http.HttpStatus;
 
-/** Unchecked application exception for conflicts, missing resources and integration failures. */
+/** Excepción no comprobada para conflictos, recursos inexistentes y fallas de integración. */
 public final class ApiException extends RuntimeException {
     private static final long serialVersionUID = 1L;
     private final HttpStatus status;
     private final String code;
 
-    /** Creates an API error with an explicit HTTP status and safe public message. */
+    /** Crea un error de API con estado HTTP explícito y un mensaje público seguro. */
     public ApiException(HttpStatus status, String code, String message) {
         super(message);
         this.status = status;
         this.code = code;
     }
 
-    /** Returns the intended HTTP status. */
+    /** Devuelve el estado HTTP correspondiente. */
     public HttpStatus status() {
         return status;
     }
 
-    /** Returns the stable functional code. */
+    /** Devuelve el código funcional estable. */
     public String code() {
         return code;
     }
 
-    /** Maps a missing resource to HTTP 404. */
+    /** Asocia un recurso inexistente con HTTP 404. */
     public static ApiException missing(String code, String message) {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }

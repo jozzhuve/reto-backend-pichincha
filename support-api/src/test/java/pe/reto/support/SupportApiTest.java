@@ -14,7 +14,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import pe.reto.common.JwtTokens;
 
-/** Integration tests of actual WebFlux security, H2 schema, R2DBC adapter and business errors. */
+/** Pruebas de integración de la seguridad WebFlux, el esquema H2, el adaptador R2DBC y los errores de negocio reales. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.name=support")
 @AutoConfigureWebTestClient
 class SupportApiTest {
@@ -27,7 +27,7 @@ class SupportApiTest {
     @Autowired
     private WebTestClient client;
 
-    /** Reports service health without disclosing component or configuration details. */
+    /** Comprueba el estado del servicio sin revelar detalles de componentes ni de configuración. */
     @Test
     void exposesOnlyMinimalHealth() {
         client.get().uri("/actuator/health").exchange().expectStatus().isOk()
@@ -35,7 +35,7 @@ class SupportApiTest {
         client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
     }
 
-    /** Generates ephemeral test credentials and an isolated H2 database. */
+    /** Genera credenciales efímeras de prueba y una base H2 aislada. */
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         byte[] key = new byte[32];
@@ -45,7 +45,7 @@ class SupportApiTest {
         registry.add("spring.r2dbc.url", () -> "r2dbc:h2:mem:///support-tests;DB_CLOSE_DELAY=-1");
     }
 
-    /** Exercises create, duplicate, update, query, conversion, audit and immutable history. */
+    /** Prueba creación, duplicidad, actualización, consulta, conversión, auditoría e histórico inmutable. */
     @Test
     void rateLifecycleAndConversion() {
         String actorToken = token("actor");
@@ -70,7 +70,7 @@ class SupportApiTest {
                 .exchange().expectStatus().isNotFound();
     }
 
-    /** Exercises input validation, missing resources and JWT enforcement. */
+    /** Prueba las validaciones de entrada, los recursos inexistentes y la obligatoriedad de JWT. */
     @Test
     void rejectsFailures() {
         String actorToken = token("actor");
@@ -88,7 +88,7 @@ class SupportApiTest {
                 .exchange().expectStatus().isNotFound();
     }
 
-    /** Signs a token for the specified actor using test-only material. */
+    /** Firma un token para el solicitante indicado con material exclusivo de pruebas. */
     private String token(String actor) {
         return new JwtTokens(secret, ISSUER).issue(actor, "support", Duration.ofMinutes(1));
     }

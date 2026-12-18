@@ -3,12 +3,12 @@ package pe.reto.experience;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import reactor.core.publisher.Mono;
 
-/** Outbound port for validating an externally managed customer. */
+/** Puerto de salida para validar un cliente gestionado por un proveedor externo. */
 public interface UserDirectory {
-    /** Minimal immutable identity verified by the directory. */
+    /** Identidad mínima e inmutable verificada por el directorio. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     record User(Long id, String name) { }
 
-    /** Finds an existing user or emits a functional failure. */
+    /** Busca un usuario existente o emite una falla funcional. */
     Mono<User> findUser(Long id);
 }

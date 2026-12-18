@@ -12,21 +12,21 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import pe.reto.common.ApiException;
 import reactor.core.publisher.Mono;
 
-/** Reactive adapter for GoREST v2 user lookup; validates identity and bounds downstream latency. */
+/** Adaptador reactivo de consulta de usuarios en GoREST v2; valida la identidad y limita la latencia. */
 @Component
 public class GoRestClient implements UserDirectory {
     private static final int MAX_NAME_LENGTH = 200;
     private final WebClient client;
     private final Duration timeout;
 
-    /** Builds an isolated client with configured URL and timeout. */
+    /** Construye un cliente aislado con la URL y el tiempo de espera configurados. */
     public GoRestClient(WebClient.Builder builder, @Value("${app.gorest-url}") String url,
                         @Value("${app.dependency-timeout}") Duration timeout) {
         client = builder.clone().baseUrl(url).build();
         this.timeout = timeout;
     }
 
-    /** Retrieves and validates the external user without accepting malformed upstream data. */
+    /** Consulta y valida al usuario externo sin aceptar datos malformados del proveedor. */
     @Override
     public Mono<User> findUser(Long id) {
         return client.get().uri("/users/{id}", id).exchangeToMono(this::readResponse)
@@ -39,7 +39,7 @@ public class GoRestClient implements UserDirectory {
                 .onErrorMap(DecodingException.class, error -> invalidResponse());
     }
 
-    /** Maps upstream statuses without exposing response bodies or provider credentials. */
+    /** Traduce los estados del proveedor sin exponer cuerpos de respuesta ni credenciales. */
     private Mono<User> readResponse(ClientResponse response) {
         if (response.statusCode().is2xxSuccessful()) {
             return response.bodyToMono(User.class);
@@ -49,22 +49,22 @@ public class GoRestClient implements UserDirectory {
         return response.releaseBody().then(Mono.error(error));
     }
 
-    /** Validates the returned identifier and required bounded name. */
+    /** Valida el identificador devuelto y la presencia y longitud del nombre. */
     private boolean validUser(User user, Long id) {
         return id.equals(user.id()) && user.name() != null && validName(user.name());
     }
 
-    /** Checks a name before passing it to the support contract. */
+    /** Comprueba el nombre antes de enviarlo en el contrato de Soporte. */
     private boolean validName(String name) {
         return !name.isBlank() && name.length() <= MAX_NAME_LENGTH;
     }
 
-    /** Returns a safe dependency error for unavailable or rate-limited upstream requests. */
+    /** Devuelve un error de dependencia seguro ante indisponibilidad o exceso de solicitudes. */
     private ApiException unavailable() {
         return new ApiException(HttpStatus.BAD_GATEWAY, "GOREST_ERROR", "No se pudo consultar el usuario en GoREST.");
     }
 
-    /** Returns a safe error for empty, inconsistent or undecodable upstream payloads. */
+    /** Devuelve un error seguro ante respuestas vacías, inconsistentes o ilegibles del proveedor. */
     private ApiException invalidResponse() {
         return new ApiException(HttpStatus.BAD_GATEWAY, "GOREST_INVALID_RESPONSE", "GoREST devolvió datos de usuario inválidos.");
     }

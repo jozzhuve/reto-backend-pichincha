@@ -10,17 +10,17 @@ import pe.reto.common.Contracts.RateView;
 import pe.reto.common.ConversionValidationException;
 import pe.reto.common.Money;
 
-/** Constructs an immutable, auditable result from the exact rate snapshot. */
+/** Construye un resultado inmutable y auditable a partir de la tasa exacta aplicada. */
 final class ConversionResult {
     static final String SUCCESS_CODE = "CONVERSION_SUCCESS";
     static final String SUCCESS_MESSAGE = "Conversión realizada correctamente.";
 
-    /** Prevents instantiation of this utility class. */
+    /** Impide instanciar esta clase de utilidad. */
     private ConversionResult() {
-        // Utility class.
+        // Clase de utilidad.
     }
 
-    /** Applies the domain rules and captures the authenticated actor and original exchange rate. */
+    /** Aplica las reglas del dominio y registra al solicitante autenticado y el tipo de cambio original. */
     static ConversionView create(ConversionCommand command, RateView rate, String actor)
             throws ConversionValidationException {
         BigDecimal converted = Money.convert(command.amount(), rate.rate(), command.sourceCurrency(), command.targetCurrency());

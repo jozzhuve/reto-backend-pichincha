@@ -13,7 +13,7 @@ import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.jsonPath;
 import static io.gatling.javaapi.http.HttpDsl.status;
 
-/** Gatling load test of the full local HTTP conversion and audit flow, isolated from live GoREST. */
+/** Prueba de carga con Gatling del flujo HTTP de conversión y auditoría, aislada de GoREST real. */
 public class ConversionSimulation extends Simulation {
     private static final int DEFAULT_USERS_PER_SECOND = 20;
     private static final int DEFAULT_RAMP_SECONDS = 10;
@@ -23,7 +23,7 @@ public class ConversionSimulation extends Simulation {
     private static final String RATE_BODY = "{\"sourceCurrency\":\"USD\",\"targetCurrency\":\"PEN\",\"rate\":3.75}";
     private static final String CONVERSION_BODY = "{\"userId\":1,\"amount\":100,\"sourceCurrency\":\"USD\",\"targetCurrency\":\"PEN\"}";
 
-    /** Starts both APIs, seeds one rate, then injects load and checks the resulting SLA. */
+    /** Inicia ambas APIs, registra una tasa, aplica carga y comprueba los umbrales de rendimiento. */
     public ConversionSimulation() {
         LocalTestEnvironment environment = new LocalTestEnvironment();
         String token = environment.loadToken();
@@ -55,7 +55,7 @@ public class ConversionSimulation extends Simulation {
                         global().successfulRequests().count().gt(0L));
     }
 
-    /** Registers the rate before starting the measurement; setup is not included in load metrics. */
+    /** Registra la tasa antes de medir; la preparación no forma parte de las métricas de carga. */
     private void seed(String url, String token) {
         WebClient.create(url).post().uri("/api/v1/exchange-rates").headers(headers -> {
             headers.setBearerAuth(token);

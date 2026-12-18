@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Gates derived from PUKLLAY Core; load is isolated from Karate's test classpath.
+# Controles heredados de PUKLLAY Core; las pruebas de carga se aíslan del classpath de Karate.
 usage() {
   printf 'Uso: %s {quality|karate|security|load|release}\n' "$0" >&2
 }

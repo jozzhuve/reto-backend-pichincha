@@ -11,7 +11,7 @@ import pe.reto.experience.ExperienceApplication;
 import pe.reto.support.SupportApplication;
 import reactor.netty.DisposableServer;
 
-/** Boots both actual APIs, an isolated H2 database and a local GoREST double for acceptance and load tests. */
+/** Inicia ambas APIs, una base H2 aislada y un simulador de GoREST para las pruebas funcionales y de carga. */
 public final class LocalTestEnvironment implements AutoCloseable {
     private static final String LOOPBACK = "http://127.0.0.1:";
     private static final String ACTOR = "acceptance-actor";
@@ -23,7 +23,7 @@ public final class LocalTestEnvironment implements AutoCloseable {
     private final ConfigurableApplicationContext support;
     private final ConfigurableApplicationContext experience;
 
-    /** Creates an isolated environment with genuine HTTP communication and JWT validation. */
+    /** Crea un entorno aislado con comunicación HTTP y validación JWT reales. */
     public LocalTestEnvironment() {
         directory = GoRestFixture.start();
         ConfigurableApplicationContext supportContext = null;
@@ -40,7 +40,7 @@ public final class LocalTestEnvironment implements AutoCloseable {
         }
     }
 
-    /** Starts support with an ephemeral in-memory H2 database and a random internal signing key. */
+    /** Inicia Soporte con una base H2 efímera en memoria y una clave de firma interna aleatoria. */
     private ConfigurableApplicationContext startSupport() {
         return new SpringApplicationBuilder(SupportApplication.class).run(
                 "--spring.config.name=support", "--server.port=0", "--server.address=127.0.0.1",
@@ -48,7 +48,7 @@ public final class LocalTestEnvironment implements AutoCloseable {
                 "--spring.r2dbc.url=r2dbc:h2:mem:///acceptance-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
     }
 
-    /** Starts experience with the real support and controlled GoREST destinations. */
+    /** Inicia Experiencia con Soporte real y un destino de GoREST controlado. */
     private ConfigurableApplicationContext startExperience(String supportUrl) {
         return new SpringApplicationBuilder(ExperienceApplication.class).run(
                 "--spring.config.name=experience", "--server.port=0", "--server.address=127.0.0.1",
@@ -57,54 +57,54 @@ public final class LocalTestEnvironment implements AutoCloseable {
                 "--app.login.username=" + ACTOR, "--app.login.password=" + password, "--app.dependency-timeout=2s");
     }
 
-    /** Returns the public API URL. */
+    /** Devuelve la URL de la API pública. */
     public String experienceUrl() {
         return url(experience);
     }
 
-    /** Returns the support API URL. */
+    /** Devuelve la URL de la API de Soporte. */
     public String supportUrl() {
         return url(support);
     }
 
-    /** Returns the generated test account name. */
+    /** Devuelve el nombre de la cuenta de prueba generada. */
     public String username() {
         return ACTOR;
     }
 
-    /** Returns the ephemeral demonstration account password. */
+    /** Devuelve la contraseña efímera de la cuenta de demostración. */
     public String password() {
         return password;
     }
 
-    /** Creates an experience token for load scenarios without measuring login overhead. */
+    /** Crea un token de Experiencia para las pruebas de carga sin medir el costo de autenticación. */
     public String loadToken() {
         return new JwtTokens(experienceKey, ISSUER).issue(ACTOR, "experience", Duration.ofMinutes(30));
     }
 
-    /** Creates a separate actor token for ownership and audit tests. */
+    /** Crea un token de otro solicitante para las pruebas de titularidad y auditoría. */
     public String otherActorToken() {
         return new JwtTokens(experienceKey, ISSUER).issue("other-actor", "experience", Duration.ofMinutes(5));
     }
 
-    /** Creates a correctly signed token with a deliberately wrong audience. */
+    /** Crea un token con firma válida y una audiencia intencionalmente incorrecta. */
     public String wrongAudienceToken() {
         return new JwtTokens(experienceKey, ISSUER).issue(ACTOR, "support", Duration.ofMinutes(5));
     }
 
-    /** Extracts the actual HTTP port assigned by Spring Boot. */
+    /** Obtiene el puerto HTTP asignado por Spring Boot. */
     private String url(ConfigurableApplicationContext context) {
         return LOOPBACK + context.getEnvironment().getRequiredProperty("local.server.port");
     }
 
-    /** Generates signing material exclusively in memory. */
+    /** Genera el material de firma exclusivamente en memoria. */
     private static String key() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         return Base64.getEncoder().encodeToString(bytes);
     }
 
-    /** Closes all HTTP servers and database connections in reverse dependency order. */
+    /** Cierra los servidores HTTP y las conexiones a la base de datos en orden inverso de dependencia. */
     @Override
     public void close() {
         try {

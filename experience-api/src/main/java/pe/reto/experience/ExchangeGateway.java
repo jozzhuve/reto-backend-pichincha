@@ -8,20 +8,20 @@ import pe.reto.common.Contracts.RateValue;
 import pe.reto.common.Contracts.RateView;
 import reactor.core.publisher.Mono;
 
-/** Outbound port for remote exchange operations; never accesses persistence directly. */
+/** Puerto de salida para operaciones de cambio remotas, sin acceso directo a persistencia. */
 public interface ExchangeGateway {
-    /** Creates a new directed rate. */
+    /** Crea un tipo de cambio para un par en una dirección. */
     Mono<RateView> createRate(RateRequest request, String actor);
 
-    /** Retrieves the current directed rate. */
+    /** Consulta el tipo de cambio vigente del par en esa dirección. */
     Mono<RateView> getRate(String source, String target, String actor);
 
-    /** Updates the current directed rate. */
+    /** Actualiza el tipo de cambio vigente del par. */
     Mono<RateView> updateRate(String source, String target, RateValue request, String actor);
 
-    /** Calculates and stores an audited conversion. */
+    /** Calcula y registra una conversión con auditoría. */
     Mono<ConversionView> convert(ConversionCommand command, String actor);
 
-    /** Retrieves an actor-owned conversion. */
+    /** Consulta una conversión perteneciente al solicitante. */
     Mono<ConversionView> conversion(UUID id, String actor);
 }

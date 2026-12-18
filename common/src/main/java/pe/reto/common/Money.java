@@ -4,16 +4,16 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 
-/** Pure monetary rules without persistence or HTTP dependencies. */
+/** Reglas monetarias independientes de la persistencia y de HTTP. */
 public final class Money {
     private static final int MAX_FRACTION_DIGITS = 4;
 
-    /** Prevents instantiation of this utility class. */
+    /** Impide instanciar esta clase de utilidad. */
     private Money() {
-        // Utility class.
+        // Clase de utilidad.
     }
 
-    /** Validates both ISO 4217 codes and rejects an identical source and target. */
+    /** Valida ambos códigos ISO 4217 y rechaza pares con la misma moneda de origen y destino. */
     public static void validatePair(String source, String target) throws ConversionValidationException {
         digits(source);
         digits(target);
@@ -22,7 +22,7 @@ public final class Money {
         }
     }
 
-    /** Returns the supported ISO 4217 fractional precision. */
+    /** Devuelve la cantidad de decimales admitida por ISO 4217. */
     public static int digits(String code) throws ConversionValidationException {
         try {
             int fraction = Currency.getInstance(code).getDefaultFractionDigits();
@@ -35,7 +35,7 @@ public final class Money {
         throw new ConversionValidationException("INVALID_CURRENCY", "La moneda no está soportada.");
     }
 
-    /** Validates source precision and computes the rounded destination amount. */
+    /** Valida la precisión del importe de origen y calcula el resultado redondeado en la moneda de destino. */
     public static BigDecimal convert(BigDecimal amount, BigDecimal rate, String source, String target)
             throws ConversionValidationException {
         validatePair(source, target);

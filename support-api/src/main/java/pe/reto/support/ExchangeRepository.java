@@ -10,7 +10,7 @@ import pe.reto.common.Contracts.ConversionView;
 import pe.reto.common.Contracts.RateView;
 import reactor.core.publisher.Mono;
 
-/** R2DBC adapter; all statements use bound parameters and no blocking database calls. */
+/** Adaptador R2DBC; usa parámetros enlazados en todas las sentencias y evita llamadas bloqueantes a la base. */
 @Repository
 public class ExchangeRepository implements ExchangePort {
     private static final String SOURCE = "source";
@@ -22,19 +22,19 @@ public class ExchangeRepository implements ExchangePort {
     private static final String TARGET_COLUMN = "target_currency";
     private final DatabaseClient db;
 
-    /** Injects the reactive database client. */
+    /** Inyecta el cliente reactivo de base de datos. */
     public ExchangeRepository(DatabaseClient db) {
         this.db = db;
     }
 
-    /** Looks up the directed pair. */
+    /** Busca el par de monedas en la dirección indicada. */
     @Override
     public Mono<RateView> findRate(String source, String target) {
         return db.sql("SELECT * FROM exchange_rates WHERE source_currency=:source AND target_currency=:target")
                 .bind(SOURCE, source).bind(TARGET, target).map((row, metadata) -> rate(row)).one();
     }
 
-    /** Inserts a rate; the composite key protects against concurrent duplicate requests. */
+    /** Inserta una tasa; la clave compuesta protege ante solicitudes duplicadas concurrentes. */
     @Override
     public Mono<RateView> insertRate(RateView rate) {
         return bindRate(db.sql("""
@@ -43,7 +43,7 @@ public class ExchangeRepository implements ExchangePort {
                 """), rate).fetch().rowsUpdated().thenReturn(rate);
     }
 
-    /** Updates a rate and its audit; never creates an absent pair. */
+    /** Actualiza una tasa y su auditoría; no crea pares inexistentes. */
     @Override
     public Mono<RateView> updateRate(RateView rate) {
         return bindRate(db.sql("""
@@ -52,7 +52,7 @@ public class ExchangeRepository implements ExchangePort {
                 """), rate).fetch().rowsUpdated().flatMap(count -> count == 1 ? Mono.just(rate) : Mono.empty());
     }
 
-    /** Inserts a conversion without updating previous records. */
+    /** Inserta una conversión sin modificar registros previos. */
     @Override
     public Mono<ConversionView> insertConversion(ConversionView conversion) {
         return db.sql("""
@@ -67,21 +67,21 @@ public class ExchangeRepository implements ExchangePort {
                 .fetch().rowsUpdated().thenReturn(conversion);
     }
 
-    /** Reads a conversion only when the requesting actor owns it. */
+    /** Lee una conversión solo si pertenece al solicitante. */
     @Override
     public Mono<ConversionView> findConversion(UUID id, String actor) {
         return db.sql("SELECT * FROM conversions WHERE id=:id AND requested_by=:actor")
                 .bind("id", id.toString()).bind(ACTOR, actor).map((row, metadata) -> conversion(row)).one();
     }
 
-    /** Maps the persisted rate snapshot. */
+    /** Mapea el tipo de cambio persistido. */
     private RateView rate(Row row) {
         return new RateView(row.get(SOURCE_COLUMN, String.class), row.get(TARGET_COLUMN, String.class),
                 row.get(RATE, BigDecimal.class), row.get("updated_by", String.class),
                 row.get("updated_at", OffsetDateTime.class));
     }
 
-    /** Maps immutable conversion history, preserving the stored monetary values. */
+    /** Mapea el histórico inmutable conservando los valores monetarios almacenados. */
     private ConversionView conversion(Row row) {
         return new ConversionView(UUID.fromString(row.get("id", String.class)), row.get("user_id", Long.class),
                 row.get("user_name", String.class), row.get("requested_by", String.class),
@@ -91,7 +91,7 @@ public class ExchangeRepository implements ExchangePort {
                 ConversionResult.SUCCESS_CODE, ConversionResult.SUCCESS_MESSAGE);
     }
 
-    /** Binds all rate mutation parameters. */
+    /** Enlaza los parámetros de modificación de la tasa. */
     private DatabaseClient.GenericExecuteSpec bindRate(DatabaseClient.GenericExecuteSpec statement, RateView rate) {
         return statement.bind(SOURCE, rate.sourceCurrency()).bind(TARGET, rate.targetCurrency())
                 .bind(RATE, rate.rate()).bind(ACTOR, rate.updatedBy()).bind(AT, rate.updatedAt());
