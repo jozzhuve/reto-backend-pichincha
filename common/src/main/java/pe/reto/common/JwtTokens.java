@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /** Emite tokens HS256 de corta duración y genera el material de verificación desde la configuración externa. */
 public final class JwtTokens {
+    /** Nombre del algoritmo HMAC-SHA256 en la API criptográfica de Java. */
+    private static final String HMAC_ALGORITHM = "HmacSHA256";
     private static final int MIN_KEY_BYTES = 32;
     private final SecretKey key;
     private final String issuer;
@@ -28,7 +30,7 @@ public final class JwtTokens {
         if (bytes.length < MIN_KEY_BYTES) {
             throw new IllegalArgumentException("JWT key requires at least 32 random bytes.");
         }
-        this.key = new SecretKeySpec(bytes, "HmacSHA256");
+        this.key = new SecretKeySpec(bytes, HMAC_ALGORITHM);
         this.issuer = issuer;
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
