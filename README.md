@@ -50,6 +50,10 @@ La carpeta [docs/](docs/) contiene las fuentes Markdown que Docusaurus publica. 
 
 La colección [Postman](postman/Pichincha.postman_collection.json) permite probar los flujos principales. Usa un usuario que exista en GoREST y las credenciales de la cuenta local. Las reglas de contribución se encuentran en [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Publicación del portal
+
+La documentación puede publicarse de forma independiente en Heroku utilizando el destino `heroku` de `website/Dockerfile`. El backend y H2 permanecen en Docker Compose local. Consulta las instrucciones de [Puesta en marcha](docs/deployment-guide.md#publicación-del-portal-en-heroku).
+
 ## Verificación del backend
 
 Los controles se ejecutan desde la raíz en un contenedor Maven con Java 21, independiente de las APIs y del portal. No se necesitan las credenciales de las aplicaciones para ejecutar las pruebas.
@@ -79,4 +83,4 @@ La certificación local en Docker del 17 de diciembre de 2026 registró compilac
 
 Los resultados de carga se detallan en [Pruebas de carga](docs/performance-testing.md). No se declara aprobado el gate `release` sin evidencia del análisis de dependencias.
 
-Este proyecto se limita a la evaluación técnica local. El logotipo se utiliza para identificar el contexto del reto; no se trata de una aplicación oficial de Banco Pichincha.
+Este proyecto se limita a la evaluación técnica; solo la documentación puede publicarse de forma independiente. El logotipo se utiliza para identificar el contexto del reto; no se trata de una aplicación oficial de Banco Pichincha.

@@ -1,8 +1,14 @@
 // El contenido del portal vive en docs/; no se mantiene una segunda copia.
+const localUrl = 'http://localhost:3000';
+const siteUrl = (process.env.DOCUSAURUS_URL || localUrl).replace(/\/+$/, '');
+const localSwagger = siteUrl === localUrl
+  ? [{ href: 'http://localhost:8081/swagger-ui.html', position: 'right', label: 'Swagger API' }]
+  : [];
+
 module.exports = {
   title: 'Reto backend Pichincha',
   tagline: 'Conversión de moneda · Documentación técnica',
-  url: 'http://localhost:3000',
+  url: siteUrl,
   baseUrl: '/',
   trailingSlash: true,
   onBrokenLinks: 'throw',
@@ -39,7 +45,7 @@ module.exports = {
       logo: { alt: 'Banco Pichincha', src: 'img/banco-pichincha.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'technical', position: 'left', label: 'Documentación' },
-        { href: 'http://localhost:8081/swagger-ui.html', position: 'right', label: 'Swagger API' },
+        ...localSwagger,
       ],
     },
     footer: {

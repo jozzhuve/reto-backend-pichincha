@@ -67,6 +67,27 @@ docker run --rm -p 127.0.0.1:3000:8080 pichincha-documentacion
 
 La configuración usa Docusaurus 3.10.2 y Node.js 22 dentro de la imagen. El build verifica el logotipo y utiliza la carpeta `docs/` como fuente única. Las dependencias directas tienen versiones fijas. El lockfile se debe generar y revisar en la primera instalación reproducible; no se ha certificado todavía esa resolución de dependencias.
 
+## Publicación del portal en Heroku
+
+La aplicación de Heroku contiene únicamente los archivos estáticos de Docusaurus. No requiere una base de datos ni las claves JWT. El sitio local mantiene el puerto 3000 y el acceso a Swagger; el portal remoto utiliza el puerto `PORT` asignado por la plataforma y omite el enlace a Swagger local.
+
+Requiere Docker, Heroku CLI y una aplicación de Heroku configurada con el stack `container`. Desde la raíz del repositorio, sustituye el nombre y la URL por los de tu aplicación:
+
+```bash
+APP="nombre-de-tu-app"
+SITE_URL="https://url-publica-de-tu-app.herokuapp.com"
+heroku container:login
+heroku stack:set container -a "$APP"
+
+docker build --platform linux/amd64 --target heroku \
+  --build-arg DOCUSAURUS_URL="$SITE_URL" \
+  -f website/Dockerfile -t "registry.heroku.com/$APP/web" . &&
+docker push "registry.heroku.com/$APP/web" &&
+heroku container:release web -a "$APP"
+```
+
+Comprueba el resultado con `heroku open -a "$APP"` y `curl -fsS "$SITE_URL/healthz"`. Heroku admite imágenes Linux de arquitectura amd64 para Container Registry. La asignación de un dyno está sujeta al plan de alojamiento contratado. Las APIs y la certificación de Maven continúan ejecutándose localmente; publicar el portal no declara desplegado ni certificado el backend en Heroku.
+
 ## Certificación
 
 El levantamiento de los contenedores no reemplaza los controles del backend. La imagen Maven ejecuta las pruebas de la configuración normal durante package. Karate, cobertura, análisis estático, vulnerabilidades y Gatling se ejecutan en un contenedor independiente definido en `compose.certification.yml`. Consulta los [gates de calidad](quality-gates.md).
