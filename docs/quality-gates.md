@@ -51,6 +51,10 @@ Los umbrales son criterios de aprobación, no resultados medidos. Las supresione
 
 Para los gates `security` y `release` se requiere la variable `NVD_API_KEY` configurada externamente. Su valor nunca debe aparecer en los documentos ni en los reportes compartidos.
 
+## Cierre del entorno de pruebas
+
+Las pruebas HTTP consumen las respuestas y cierran su contexto al terminar la clase. Los entornos de Karate y Gatling cierran explícitamente las dos aplicaciones y el simulador. En las pruebas se usa `server.shutdown=immediate` una vez finalizadas las solicitudes, para evitar competir con el cierre de Surefire. La configuración de las aplicaciones desplegadas conserva el cierre gradual de Spring Boot.
+
 ## Evidencias
 
 | Reporte | Ubicación relativa al módulo |

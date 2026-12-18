@@ -42,16 +42,18 @@ public final class LocalTestEnvironment implements AutoCloseable {
 
     /** Inicia Soporte con una base H2 efímera en memoria y una clave de firma interna aleatoria. */
     private ConfigurableApplicationContext startSupport() {
-        return new SpringApplicationBuilder(SupportApplication.class).run(
+        return new SpringApplicationBuilder(SupportApplication.class).registerShutdownHook(false).run(
                 "--spring.config.name=support", "--server.port=0", "--server.address=127.0.0.1",
+                "--server.shutdown=immediate",
                 "--app.jwt.secret=" + supportKey, "--spring.r2dbc.username=sa", "--spring.r2dbc.password=",
                 "--spring.r2dbc.url=r2dbc:h2:mem:///acceptance-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
     }
 
     /** Inicia Experiencia con Soporte real y un destino de GoREST controlado. */
     private ConfigurableApplicationContext startExperience(String supportUrl) {
-        return new SpringApplicationBuilder(ExperienceApplication.class).run(
+        return new SpringApplicationBuilder(ExperienceApplication.class).registerShutdownHook(false).run(
                 "--spring.config.name=experience", "--server.port=0", "--server.address=127.0.0.1",
+                "--server.shutdown=immediate",
                 "--app.jwt.secret=" + experienceKey, "--app.support.secret=" + supportKey,
                 "--app.support.url=" + supportUrl, "--app.gorest-url=" + LOOPBACK + directory.port() + "/public/v2",
                 "--app.login.username=" + ACTOR, "--app.login.password=" + password, "--app.dependency-timeout=2s");

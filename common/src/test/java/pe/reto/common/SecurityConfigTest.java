@@ -27,7 +27,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Verifica la cadena de seguridad reactiva real, las declaraciones JWT obligatorias y el aislamiento de audiencias. */
-@SpringBootTest(classes = SecurityConfigTest.Fixture.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = SecurityConfigTest.Fixture.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "server.shutdown=immediate")
 @AutoConfigureWebTestClient
 @DirtiesContext
 class SecurityConfigTest {

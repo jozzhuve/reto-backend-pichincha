@@ -23,7 +23,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /** Prueba el adaptador HTTP de Experiencia y la seguridad JWT reales con puertos de salida controlados. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.name=experience")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {"spring.config.name=experience", "server.shutdown=immediate"})
 @AutoConfigureWebTestClient
 @DirtiesContext
 class ExperienceApiTest {

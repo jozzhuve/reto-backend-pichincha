@@ -16,7 +16,8 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import pe.reto.common.JwtTokens;
 
 /** Pruebas de integración de la seguridad WebFlux, el esquema H2, el adaptador R2DBC y los errores de negocio reales. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.name=support")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {"spring.config.name=support", "server.shutdown=immediate"})
 @AutoConfigureWebTestClient
 @DirtiesContext
 class SupportApiTest {
