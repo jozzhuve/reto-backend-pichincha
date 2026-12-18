@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
-    <!-- Misma exclusión de pruebas que PUKLLAY; sin exclusiones adicionales para código de producción. -->
+    <!-- Misma exclusión de pruebas que PUKLLAY. -->
     <Match><Class name="~.*Test"/></Match>
+    <!-- El puerto de persistencia es un bean compartido por diseño; no se expone ni se modifica su configuración. -->
+    <Match>
+        <Class name="pe.reto.support.ExchangeService"/>
+        <Field name="repository"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
 </FindBugsFilter>

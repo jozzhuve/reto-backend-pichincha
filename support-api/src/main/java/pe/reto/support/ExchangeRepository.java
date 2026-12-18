@@ -82,8 +82,12 @@ public class ExchangeRepository implements ExchangePort {
     }
 
     /** Mapea el histórico inmutable conservando los valores monetarios almacenados. */
-    private ConversionView conversion(Row row) {
-        return new ConversionView(UUID.fromString(row.get("id", String.class)), row.get("user_id", Long.class),
+    static ConversionView conversion(Row row) {
+        String storedId = row.get("id", String.class);
+        if (storedId == null) {
+            throw new IllegalStateException("La conversión persistida no tiene identificador.");
+        }
+        return new ConversionView(UUID.fromString(storedId), row.get("user_id", Long.class),
                 row.get("user_name", String.class), row.get("requested_by", String.class),
                 row.get("initial_amount", BigDecimal.class), row.get("final_amount", BigDecimal.class),
                 row.get(SOURCE_COLUMN, String.class), row.get(TARGET_COLUMN, String.class),
