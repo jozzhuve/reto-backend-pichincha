@@ -43,6 +43,8 @@ Cada comando devuelve un código distinto de cero si falla algún control. No es
 | Karate | Todos los escenarios descubiertos pasan; no se admite una suite vacía |
 | Gatling | P95 de hasta 1500 ms, como máximo 1 % de fallos y solicitudes exitosas |
 
+Las clases de arranque de Experiencia y Soporte conservan la excepción puntual `PMD.UseUtilityClass` de PUKLLAY Core: Spring debe instanciarlas como configuración de aplicación, por lo que no son clases de utilidad estática. La regla se mantiene habilitada en el resto del código.
+
 Los umbrales son criterios de aprobación, no resultados medidos. Las supresiones de otros dominios no se trasladan automáticamente. En OWASP, cualquier excepción futura requiere evidencia de falso positivo, identificación del paquete y de la vulnerabilidad, y una fecha de expiración.
 
 Para los gates `security` y `release` se requiere la variable `NVD_API_KEY` configurada externamente. Su valor nunca debe aparecer en los documentos ni en los reportes compartidos.
