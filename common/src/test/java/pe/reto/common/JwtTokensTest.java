@@ -1,16 +1,22 @@
 package pe.reto.common;
 
+import org.junit.jupiter.api.Test;
+import reactor.test.StepVerifier;
+
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
-import org.junit.jupiter.api.Test;
-import reactor.test.StepVerifier;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.assertThat;
 
-/** Comprueba la firma y las declaraciones específicas de cada servicio. */
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Comprueba la firma y las declaraciones específicas de cada servicio.
+ */
 class JwtTokensTest {
-    /** Emite un token que solo acepta la audiencia y el emisor esperados. */
+    /**
+     * Emite un token que solo acepta la audiencia y el emisor esperados.
+     */
     @Test
     void validatesClaims() {
         byte[] bytes = new byte[32];
@@ -23,14 +29,14 @@ class JwtTokensTest {
         String jwt = tokens.issue("actor", "experience", Duration.ofMinutes(1));
         var config = new SecurityConfig();
         StepVerifier.create(config.jwtDecoder(secret, "test-issuer", "experience").decode(jwt))
-                .assertNext(value -> {
-                    assertThat(value.getSubject()).isEqualTo("actor");
-                    assertThat(value.getAudience()).containsExactly("experience");
-                }).verifyComplete();
+            .assertNext(value -> {
+                assertThat(value.getSubject()).isEqualTo("actor");
+                assertThat(value.getAudience()).containsExactly("experience");
+            }).verifyComplete();
         StepVerifier.create(config.jwtDecoder(secret, "test-issuer", "support").decode(jwt))
-                .expectError().verify();
+            .expectError().verify();
         StepVerifier.create(config.jwtDecoder(secret, "different", "experience").decode(jwt))
-                .expectError().verify();
+            .expectError().verify();
         assertThatThrownBy(() -> new JwtTokens("YQ==", "test-issuer")).isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -40,3 +40,4 @@ website/.docusaurus/
 website/.cache/
 website/build/
 website/static/img/banco-pichincha.svg
+/.idea/
