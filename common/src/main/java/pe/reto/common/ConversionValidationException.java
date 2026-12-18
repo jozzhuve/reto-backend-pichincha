@@ -11,6 +11,12 @@ public final class ConversionValidationException extends Exception {
         this.code = code;
     }
 
+    /** Creates a domain validation failure while retaining the original cause. */
+    public ConversionValidationException(String code, String message, Throwable cause) {
+        super(message, cause);
+        this.code = code;
+    }
+
     /** Returns the functional error code. */
     public String code() {
         return code;

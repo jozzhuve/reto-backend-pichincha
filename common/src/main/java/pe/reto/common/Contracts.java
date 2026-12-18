@@ -12,7 +12,8 @@ import java.util.UUID;
 
 /** Immutable REST contracts exchanged between the two applications. */
 public final class Contracts {
-    private static final String CURRENCY = "[A-Z]{3}";
+    /** ISO 4217 currency-code format shared by the REST contracts. */
+    public static final String CURRENCY_PATTERN = "[A-Z]{3}";
 
     /** Prevents instantiation of this utility class. */
     private Contracts() {
@@ -22,19 +23,19 @@ public final class Contracts {
     /** Public conversion request; actor identity is obtained from JWT, never from this DTO. */
     public record ConversionRequest(@NotNull @Positive Long userId,
                                     @NotNull @Positive @Digits(integer = 12, fraction = 4) BigDecimal amount,
-                                    @NotBlank @Pattern(regexp = CURRENCY) String sourceCurrency,
-                                    @NotBlank @Pattern(regexp = CURRENCY) String targetCurrency) { }
+                                    @NotBlank @Pattern(regexp = CURRENCY_PATTERN) String sourceCurrency,
+                                    @NotBlank @Pattern(regexp = CURRENCY_PATTERN) String targetCurrency) { }
 
     /** Validated user information forwarded to support using an internal JWT. */
     public record ConversionCommand(@NotNull @Positive Long userId,
                                     @NotBlank @Size(max = 200) String userName,
                                     @NotNull @Positive @Digits(integer = 12, fraction = 4) BigDecimal amount,
-                                    @NotBlank @Pattern(regexp = CURRENCY) String sourceCurrency,
-                                    @NotBlank @Pattern(regexp = CURRENCY) String targetCurrency) { }
+                                    @NotBlank @Pattern(regexp = CURRENCY_PATTERN) String sourceCurrency,
+                                    @NotBlank @Pattern(regexp = CURRENCY_PATTERN) String targetCurrency) { }
 
     /** New directed exchange rate. */
-    public record RateRequest(@NotBlank @Pattern(regexp = CURRENCY) String sourceCurrency,
-                              @NotBlank @Pattern(regexp = CURRENCY) String targetCurrency,
+    public record RateRequest(@NotBlank @Pattern(regexp = CURRENCY_PATTERN) String sourceCurrency,
+                              @NotBlank @Pattern(regexp = CURRENCY_PATTERN) String targetCurrency,
                               @NotNull @Positive @Digits(integer = 8, fraction = 8) BigDecimal rate) { }
 
     /** Replacement rate for an existing currency pair. */

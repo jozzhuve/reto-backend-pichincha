@@ -22,7 +22,9 @@ class MoneyTest {
     void rejectsCurrencies() {
         assertThatThrownBy(() -> Money.validatePair("USD", "USD"))
                 .isInstanceOf(ConversionValidationException.class).hasMessageContaining("diferentes");
-        assertThatThrownBy(() -> Money.digits("ZZZ")).isInstanceOf(ConversionValidationException.class);
+        assertThatThrownBy(() -> Money.digits("ZZZ"))
+                .isInstanceOf(ConversionValidationException.class)
+                .hasCauseInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Money.digits("XXX")).isInstanceOf(ConversionValidationException.class);
     }
 

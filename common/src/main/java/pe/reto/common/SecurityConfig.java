@@ -25,6 +25,7 @@ import org.springframework.security.web.server.context.NoOpServerSecurityContext
 @EnableWebFluxSecurity
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class SecurityConfig {
+    private static final String EXPERIENCE_AUDIENCE = "experience";
     private static final int MAX_SUBJECT_LENGTH = 200;
     /** Builds the inbound decoder using a service-specific key and issuer. */
     @Bean
@@ -64,7 +65,7 @@ public class SecurityConfig {
                 .authorizeExchange(registry -> {
                     registry.pathMatchers("/actuator/health").permitAll();
                     registry.pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**").permitAll();
-                    if ("experience".equals(audience)) {
+                    if (EXPERIENCE_AUDIENCE.equals(audience)) {
                         registry.pathMatchers("/auth/token").permitAll();
                     }
                     registry.anyExchange().hasAuthority("SCOPE_" + audience);

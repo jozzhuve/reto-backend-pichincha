@@ -30,7 +30,7 @@ public final class Money {
                 return fraction;
             }
         } catch (IllegalArgumentException invalid) {
-            throw new ConversionValidationException("INVALID_CURRENCY", "La moneda no es válida.");
+            throw new ConversionValidationException("INVALID_CURRENCY", "La moneda no es válida.", invalid);
         }
         throw new ConversionValidationException("INVALID_CURRENCY", "La moneda no está soportada.");
     }
