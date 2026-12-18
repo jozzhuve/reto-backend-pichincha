@@ -17,6 +17,9 @@ class JwtTokensTest {
         new SecureRandom().nextBytes(bytes);
         String secret = Base64.getEncoder().encodeToString(bytes);
         JwtTokens tokens = new JwtTokens(secret, "test-issuer");
+        var firstKey = tokens.key();
+        var secondKey = tokens.key();
+        assertThat(firstKey).isNotSameAs(secondKey).isEqualTo(secondKey);
         String jwt = tokens.issue("actor", "experience", Duration.ofMinutes(1));
         var config = new SecurityConfig();
         StepVerifier.create(config.jwtDecoder(secret, "test-issuer", "experience").decode(jwt))

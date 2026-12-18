@@ -33,9 +33,9 @@ public final class JwtTokens {
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
 
-    /** Returns immutable verification key material. */
+    /** Returns a defensive copy of the verification key. */
     public SecretKey key() {
-        return key;
+        return new SecretKeySpec(key.getEncoded(), key.getAlgorithm());
     }
 
     /** Returns the expected token issuer. */
