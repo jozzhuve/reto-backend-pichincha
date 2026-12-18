@@ -42,4 +42,4 @@ Esta matriz relaciona los puntos visibles del enunciado con el código y la evid
 
 ## Cómo cerrar la evaluación
 
-Para cada fila debe distinguirse entre tener el código implementado y haberlo comprobado. Los resultados de pruebas y reportes aún no están certificados. Cuando se ejecuten los controles, se debe adjuntar la evidencia del commit correspondiente, en lugar de marcar automáticamente toda la matriz como aprobada.
+Para cada fila debe distinguirse entre tener el código implementado y haberlo comprobado. Las ejecuciones locales de calidad, cobertura, Karate y carga finalizaron satisfactoriamente. La [guía de calidad](quality-gates.md) registra su estado y la [prueba de carga](performance-testing.md) recoge las métricas obtenidas. Los controles restantes requieren su propia evidencia: no se marca automáticamente toda la matriz como aprobada.

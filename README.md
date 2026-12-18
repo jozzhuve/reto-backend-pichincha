@@ -71,6 +71,17 @@ El gate release reúne calidad, cobertura, Karate y seguridad. Gatling se ejecut
 
 ## Estado de la entrega
 
-La implementación, las pruebas y los archivos de configuración están disponibles en la rama de trabajo. No se han certificado aún la compilación Maven, la construcción de Docusaurus, el levantamiento de Docker, los resultados de los gates ni las métricas de Gatling en este entorno.
+La certificación local en Docker del 17 de diciembre de 2026 registró compilación satisfactoria, pruebas de calidad y cobertura, Karate y Gatling. Calidad, cobertura y Karate se comprobaron en ejecuciones anteriores al ajuste de Gatling.
+
+| Control | Resultado observado |
+|---|---|
+| Compilación Maven | Aprobado |
+| Calidad del código y cobertura | Aprobado |
+| Pruebas funcionales Karate | Aprobado |
+| Gatling (`ab5a3d4`) | Aprobado: 1410 solicitudes exitosas, 0 % de fallos y P95 de 11 ms |
+| OWASP Dependency-Check | Sin evidencia de ejecución |
+| Construcción de Docusaurus y arranque de las APIs | Sin evidencia de ejecución |
+
+Los resultados de carga se detallan en [Pruebas de carga](docs/performance-testing.md). No se declara aprobado el gate `release` sin evidencia del análisis de dependencias.
 
 Este proyecto se limita a la evaluación técnica local. El logotipo se utiliza para identificar el contexto del reto; no se trata de una aplicación oficial de Banco Pichincha.

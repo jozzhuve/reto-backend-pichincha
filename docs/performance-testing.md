@@ -57,4 +57,16 @@ El reporte queda en `acceptance-tests/target/gatling/`. Conviene conservar el re
 
 El escenario mide las dos APIs reales con H2 en memoria y GoREST simulado. Esto facilita repetir la prueba y evita saturar un proveedor público. No representa el rendimiento de una infraestructura bancaria ni el comportamiento de GoREST en Internet.
 
-Los límites de latencia y errores son objetivos propuestos para el reto; no constituyen un SLA definido por el banco. No se dispone todavía de métricas de ejecución certificadas.
+Los límites de latencia y errores son objetivos propuestos para el reto; no constituyen un SLA definido por el banco.
+
+## Resultado de la ejecución local
+
+El 17 de diciembre de 2026 (hora de Lima) se ejecutó el gate `load` con Docker, Java 21 y Gatling 3.13.5 sobre el commit `ab5a3d4`, con el siguiente resultado:
+
+| Indicador | Criterio de aceptación | Resultado observado | Estado |
+|---|---|---:|---|
+| Solicitudes exitosas | Más de 0 | 1410 | Aprobado |
+| Porcentaje de fallos | Hasta 1 % | 0 % | Aprobado |
+| Tiempo de respuesta P95 | Hasta 1500 ms | 11 ms | Aprobado |
+
+El reactor Maven finalizó con `BUILD SUCCESS` y el gate con `PICHINCHA gate load: PASS`. El reporte HTML generado en el entorno de evaluación está en `acceptance-tests/target/gatling/conversionsimulation-20261218021542116/index.html`. Los resultados corresponden a la ejecución local, con H2 en memoria y GoREST simulado.

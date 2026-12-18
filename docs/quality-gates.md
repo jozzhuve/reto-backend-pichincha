@@ -76,4 +76,6 @@ El portal utiliza Docusaurus y el build falla si detecta enlaces internos rotos.
 
 ## Estado
 
-Los perfiles y las pruebas están disponibles. No se han certificado todavía los resultados de Maven, OWASP, Gatling ni del build del portal en este entorno. La [matriz de pruebas](test-matrix.md) identifica las comprobaciones implementadas.
+En las ejecuciones locales en Docker del 17 de diciembre de 2026, Maven, los controles de calidad, cobertura y Karate finalizaron satisfactoriamente antes del ajuste de Gatling. La prueba de carga del commit `ab5a3d4` también finalizó con `PICHINCHA gate load: PASS`.
+
+El análisis OWASP y la construcción del portal aún no cuentan con evidencia de ejecución. Los resultados y el reporte de carga se describen en [Pruebas de carga](performance-testing.md); la [matriz de pruebas](test-matrix.md) identifica las comprobaciones implementadas.
