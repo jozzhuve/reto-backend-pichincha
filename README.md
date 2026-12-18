@@ -6,20 +6,15 @@ Solución de conversión de moneda con Java 21, Spring Boot, WebFlux, R2DBC, H2 
 
 Requiere Docker Compose v2 y acceso a Internet para la primera compilación. No es necesario instalar Java, Maven ni Node.js para levantar las aplicaciones, el portal o ejecutar los controles de calidad.
 
-Desde la raíz del repositorio, en Bash:
+Desde la raíz del repositorio:
 
 ```bash
-export APP_LOGIN_USERNAME=demo
-export APP_JWT_SECRET="$(openssl rand -base64 32)"
-export APP_SUPPORT_JWT_SECRET="$(openssl rand -base64 32)"
-read -r -s -p 'Contraseña local (12 a 72 bytes): ' APP_LOGIN_PASSWORD
-printf '\n'
-export APP_LOGIN_PASSWORD
-
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
+docker compose up -d
 ```
+
+La primera vez Docker construye las imágenes si todavía no existen. Para comprobar el estado, ejecuta `docker compose ps`. No es necesario crear un archivo `.env` ni exportar variables.
+
+**Cuenta local de demostración:** usuario `demo`, contraseña `DemoPichincha2026!`. La colección Postman ya incluye estos valores.
 
 | Servicio | Dirección |
 |---|---|
@@ -29,7 +24,7 @@ docker compose ps
 | Soporte | Red interna de Docker, puerto 8082 |
 | H2 | Volumen persistente exchange-data |
 
-El puerto 8082 no se publica al anfitrión. Las claves JWT deben ser distintas y permanecer fuera del repositorio. La guía incluye la construcción independiente del portal mediante Docker.
+El puerto 8082 no se publica al anfitrión; Docker genera las dos claves JWT de forma independiente sin incluirlas en Git ni en las imágenes. La cuenta de demostración solo es adecuada para esta evaluación local. La guía incluye la configuración opcional y la construcción independiente del portal mediante Docker.
 
 ## Documentación
 

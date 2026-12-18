@@ -6,13 +6,15 @@ services:
       context: .
       dockerfile: Dockerfile
       target: support
+    entrypoint: ["/bin/sh", "/app/start_container.sh", "support"]
     environment:
       APP_BIND_ADDRESS: "0.0.0.0"
-      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:?Define la clave JWT interna}"
+      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:-}"
       APP_DB_URL: "r2dbc:h2:file:///data/pichincha-db"
       APP_DB_USERNAME: "sa"
     volumes:
       - exchange-data:/data
+      - jwt-keys:/app/keys
     networks:
       - backend
     expose:
@@ -33,15 +35,18 @@ services:
       context: .
       dockerfile: Dockerfile
       target: experience
+    entrypoint: ["/bin/sh", "/app/start_container.sh", "experience"]
     environment:
       APP_BIND_ADDRESS: "0.0.0.0"
-      APP_JWT_SECRET: "${APP_JWT_SECRET:?Define la clave JWT publica}"
-      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:?Define la clave JWT interna}"
+      APP_JWT_SECRET: "${APP_JWT_SECRET:-}"
+      APP_SUPPORT_JWT_SECRET: "${APP_SUPPORT_JWT_SECRET:-}"
       APP_LOGIN_USERNAME: "${APP_LOGIN_USERNAME:-demo}"
-      APP_LOGIN_PASSWORD: "${APP_LOGIN_PASSWORD:?Define la contrasena local}"
+      APP_LOGIN_PASSWORD: "${APP_LOGIN_PASSWORD:-DemoPichincha2026!}"
       APP_SUPPORT_URL: "http://support:8082"
       APP_GOREST_URL: "${APP_GOREST_URL:-https://gorest.co.in/public/v2}"
       APP_DEPENDENCY_TIMEOUT: "${APP_DEPENDENCY_TIMEOUT:-3s}"
+    volumes:
+      - jwt-keys:/app/keys:ro
     ports:
       - "127.0.0.1:8081:8081"
     networks:
@@ -90,3 +95,4 @@ networks:
 
 volumes:
   exchange-data:
+  jwt-keys:

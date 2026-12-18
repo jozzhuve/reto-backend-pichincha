@@ -19,8 +19,11 @@ RUN mvn -B package
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN addgroup -S -g 10001 app && adduser -S -D -H -u 10001 -G app app \
-    && mkdir -p /app /data && chown -R app:app /app /data
+    && mkdir -p /app /data /app/keys \
+    && touch /app/keys/.keep && chown -R app:app /app /data \
+    && chmod 700 /app/keys
 WORKDIR /app
+COPY --chown=10001:10001 scripts/start_container.sh /app/start_container.sh
 USER 10001:10001
 ENV APP_BIND_ADDRESS=0.0.0.0
 ENTRYPOINT ["java", "-jar", "/app/application.jar"]

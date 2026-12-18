@@ -29,7 +29,7 @@ Los intentos fallidos se devuelven como errores funcionales; no se incorporó un
 
 ## Seguridad
 
-Se utilizan dos claves HS256 externas y audiencias diferentes. Experiencia emite tokens internos de corta duración para Soporte. El login de demostración no pretende sustituir un proveedor de identidad institucional. No se almacenan credenciales reales en el repositorio.
+Se utilizan dos claves HS256 independientes y audiencias diferentes; Docker genera las claves locales si no se proporcionan por configuración externa. Experiencia emite tokens internos de corta duración para Soporte. El login de demostración no pretende sustituir un proveedor de identidad institucional. No se almacenan credenciales reales en el repositorio.
 
 ## Manejo de errores
 

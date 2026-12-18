@@ -15,7 +15,7 @@ Un Dockerfile multistage del backend genera las dos imágenes de ejecución. La 
 
 Se agrega un contenedor de documentación que construye Docusaurus 3.10.2 con Node.js 22 y sirve los archivos estáticos mediante Nginx no privilegiado. Los documentos de la carpeta `docs/` son la única fuente de contenido. Mermaid permite visualizar los diagramas sin mantener imágenes independientes de esos diagramas.
 
-Experiencia y Soporte usan una red interna, y únicamente Experiencia tiene salida hacia GoREST. El portal no utiliza las variables de seguridad de las APIs. Los puertos publicados se limitan al equipo local y la base H2 se conserva en un volumen.
+Experiencia y Soporte usan una red interna, y únicamente Experiencia tiene salida hacia GoREST. El portal no utiliza las variables de seguridad de las APIs. Los puertos publicados se limitan al equipo local y la base H2 se conserva en un volumen. El arranque no requiere configuración manual: Compose proporciona una cuenta de demostración, Soporte genera y conserva la clave interna en un volumen separado, y Experiencia genera su propia clave de firma.
 
 Los health checks de las APIs consultan Actuator sin exponer detalles de los componentes ni otros endpoints de gestión. El health check de Nginx verifica su respuesta HTTP. La salud de Experiencia no certifica por sí misma que GoREST esté disponible.
 

@@ -8,26 +8,21 @@ Para la evaluación local basta con Docker y Docker Compose v2. Las imágenes se
 
 La primera compilación requiere conexión a los registros de imágenes, los repositorios Maven y npm, y a la fuente pública de la imagen del logotipo. La conversión manual requiere acceso a GoREST.
 
-Desde la raíz del repositorio, en Bash, configura las variables de la cuenta local. El siguiente ejemplo genera dos claves distintas para la sesión actual y solicita una contraseña de demostración sin mostrarla en pantalla:
+Desde la raíz del repositorio:
 
 ```bash
-export APP_LOGIN_USERNAME=demo
-export APP_JWT_SECRET="$(openssl rand -base64 32)"
-export APP_SUPPORT_JWT_SECRET="$(openssl rand -base64 32)"
-read -r -s -p 'Contraseña local (12 a 72 bytes): ' APP_LOGIN_PASSWORD
-printf '\n'
-export APP_LOGIN_PASSWORD
-```
-
-Las variables deben mantenerse en la misma sesión de terminal o suministrarse mediante un mecanismo local seguro. La plantilla `.env.example` enumera las variables sin proporcionar secretos.
-
-Valida la configuración y levanta los servicios:
-
-```bash
-docker compose config --quiet
-docker compose up --build -d
+docker compose up -d
 docker compose ps
 ```
+
+No se requiere configurar variables manualmente. Docker construye las imágenes que aún no existen y las aplicaciones generan las claves JWT de forma automática.
+
+| Cuenta de demostración | Valor |
+|---|---|
+| Usuario | `demo` |
+| Contraseña | `DemoPichincha2026!` |
+
+Si deseas personalizar la cuenta o las claves, utiliza las variables opcionales de `.env.example` mediante un archivo `.env` local no versionado. La cuenta incluida es exclusivamente para la evaluación local.
 
 | Servicio | Acceso |
 |---|---|
@@ -51,11 +46,11 @@ Para detener los servicios conservando los contenedores y los datos:
 docker compose stop
 ```
 
-No es necesario limpiar imágenes, volúmenes ni datos para volver a arrancar. Con las variables de entorno disponibles, `docker compose up -d` vuelve a iniciar los servicios.
+No es necesario limpiar imágenes, volúmenes ni datos para volver a arrancar. `docker compose up -d` vuelve a iniciar los servicios. Si cambias el código, ejecuta `docker compose up --build -d`.
 
 ## Probar una conversión
 
-Abre Swagger o importa `postman/Pichincha.postman_collection.json`. Usa el nombre y contraseña configurados en la sesión anterior y un identificador que exista en GoREST. El identificador 1 que aparece en los ejemplos automatizados pertenece al simulador de pruebas y no se garantiza que exista en el proveedor real.
+Abre Swagger o importa `postman/Pichincha.postman_collection.json`. Usa la cuenta de demostración incluida en la colección (o los valores personalizados) y un identificador que exista en GoREST. El identificador 1 que aparece en los ejemplos automatizados pertenece al simulador de pruebas y no se garantiza que exista en el proveedor real.
 
 Primero obtén el token. Registra una tasa para un par que aún no exista, crea una conversión, actualiza la tasa y vuelve a consultar el registro original. Los contratos y los códigos funcionales se detallan en [Contratos REST](api-contracts.md).
 

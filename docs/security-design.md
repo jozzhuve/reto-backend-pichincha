@@ -43,7 +43,7 @@ Las APIs validan firma, emisor, audiencia, expiración y presencia de un subject
 
 Docker publica únicamente los puertos 8081 y 3000 en loopback. Soporte permanece en la red interna; no se publica el puerto 8082. Las imágenes finales de Java utilizan un usuario sin privilegios y el servidor de documentación emplea la imagen no privilegiada de Nginx.
 
-Las claves JWT se proporcionan como variables externas distintas y deben contener, como mínimo, 32 bytes de material aleatorio antes de codificarse en Base64. No se incluyen claves ni contraseñas reales en Git ni en la imagen.
+Docker genera las claves JWT a partir de 32 bytes obtenidos de `/dev/urandom` y codificados en Base64. Soporte conserva su clave interna en un volumen exclusivo; Experiencia lo monta en modo de solo lectura y genera su propia clave en cada arranque. Los tokens públicos emitidos antes de reiniciar Experiencia dejan de ser válidos. Se permite proporcionar claves distintas por configuración externa. No se incluyen claves ni contraseñas reales en Git ni en la imagen; la cuenta conocida de demostración es únicamente para evaluación local.
 
 No se utilizan cookies de sesión. La protección CSRF se deshabilita en esta configuración de autenticación por bearer token; no se trata de un mecanismo de autenticación basado en cookies.
 
